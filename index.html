@@ -1,2152 +1,985 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-    <title>Minhas Listas · Compras</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Compras</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+  .app {
+    background: #fff;
+    width: 100%;
+    max-width: 980px;
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    padding: 30px;
+    height: fit-content;
+  }
+  h1 {
+    color: #764ba2;
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 1.8rem;
+  }
+  .form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+    flex-wrap: wrap;
+  }
+  .form input, .form select {
+    flex: 1;
+    min-width: 140px;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border 0.2s;
+  }
+  .form input:focus, .form select:focus {
+    outline: none;
+    border-color: #764ba2;
+  }
+  .form button {
+    padding: 12px 25px;
+    background: #764ba2;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .form button:hover { background: #5a3680; }
+  .form button:active { transform: scale(0.97); }
 
-        :root {
-            --bg-page: #f0f2f5;
-            --bg-surface: #ffffff;
-            --bg-card: #ffffff;
-            --bg-elevated: #f8f9fa;
-            --text-primary: #1a1a2e;
-            --text-secondary: #2d2d3a;
-            --text-muted: #6c757d;
-            --border: #dee2e6;
-            --success: #10b981;
-            --success-dark: #059669;
-            --danger: #ef4444;
-            --info: #3b82f6;
-            --shadow: 0 8px 24px rgba(0, 0, 0, 0.07);
-            --hover-bg: #e9ecef;
-            --radius: 1.8rem;
-        }
+  /* ===== Tabela principal com colunas de mercados ===== */
+  .tabela-wrap { overflow-x: auto; margin-bottom: 20px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 100%;
+  }
+  th, td {
+    padding: 12px 10px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+    vertical-align: middle;
+  }
+  th {
+    background: #f7f4fb;
+    color: #764ba2;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+  th.mercado-col { color: #117a65; background: #eaf7f3; }
+  td.valor { text-align: right; white-space: nowrap; }
+  td.mercado-valor { text-align: right; white-space: nowrap; font-size: 0.95rem; }
+  td.acoes { text-align: center; width: 50px; }
 
-        body.dark-theme {
-            --bg-page: #0a0a0a;
-            --bg-surface: #0d0d0d;
-            --bg-card: #141414;
-            --bg-elevated: #1a1a1a;
-            --text-primary: #f0f0f0;
-            --text-secondary: #c8c8c8;
-            --text-muted: #9a9a9a;
-            --border: #2a2a2a;
-            --shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
-            --hover-bg: #242424;
-        }
+  .btn-remover {
+    background: #ff4757;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+  .btn-remover:hover { background: #d63031; }
 
-        body {
-            background-color: var(--bg-page);
-            min-height: 100vh;
-            padding: 24px 16px;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            transition: background 0.2s, color 0.2s;
-        }
+  .vazio {
+    text-align: center;
+    color: #aaa;
+    padding: 20px;
+    font-style: italic;
+  }
 
-        .container {
-            max-width: 1100px;
-            width: 100%;
-            margin: 0 auto;
-            background: var(--bg-surface);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            overflow: hidden;
-            padding: 1.8rem;
-            transition: background 0.3s;
-        }
+  /* Destaque do mercado mais barato */
+  .mais-barato {
+    background: #d4f7e4;
+    color: #1e8449;
+    font-weight: bold;
+    border-radius: 8px;
+    position: relative;
+  }
+  .mais-barato::after {
+    content: '🏆';
+    font-size: 0.85rem;
+    margin-left: 5px;
+  }
+  .sem-preco {
+    color: #bbb;
+    font-style: italic;
+    font-size: 0.85rem;
+  }
+  .seu-preco {
+    color: #4a5bd8;
+    font-weight: bold;
+  }
+  .seu-preco.caro { color: #d63031; }
+  .seu-preco.bom  { color: #1e8449; }
+  .seu-preco.ok   { color: #b9770e; }
 
-        .topo-app {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 1.8rem;
-        }
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+  .badge.caro { background: #ffe0e0; color: #d63031; }
+  .badge.bom  { background: #e0ffe6; color: #1e8449; }
+  .badge.ok   { background: #fff4d6; color: #b9770e; }
 
-        .logo-area {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
+  .total-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    padding: 18px 25px;
+    border-radius: 12px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+  }
 
-        .logo-img {
-            width: 48px;
-            height: 48px;
-            border-radius: 30px;
-            object-fit: cover;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            padding: 4px;
-        }
+  .btn-pdf {
+    width: 100%;
+    padding: 15px;
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-pdf:hover { background: #219a52; }
+  .btn-pdf:disabled { background: #ccc; cursor: not-allowed; }
 
-        .titulo-app {
-            font-size: 2rem;
-            font-weight: 800;
-            background: linear-gradient(145deg, var(--text-primary), #10b981);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            letter-spacing: -0.5px;
-        }
+  .btn-analisar {
+    width: 100%;
+    padding: 15px;
+    background: #f39c12;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 12px;
+  }
+  .btn-analisar:hover { background: #d68910; }
+  .btn-analisar:disabled { background: #ccc; cursor: not-allowed; }
 
-        .usuario-info {
-            background: var(--bg-elevated);
-            padding: 6px 18px;
-            border-radius: 40px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
+  .analise-box {
+    display: none;
+    margin-bottom: 20px;
+    border: 2px solid #f39c12;
+    border-radius: 12px;
+    padding: 20px;
+    background: #fffdf5;
+  }
+  .analise-box.ativa { display: block; }
+  .analise-box h3 {
+    color: #d68910;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+  }
+  .analise-resumo {
+    margin-top: 10px;
+    padding-top: 15px;
+    border-top: 2px solid #f39c12;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #764ba2;
+  }
 
-        .btn-menu {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            width: 44px;
-            height: 44px;
-            border-radius: 30px;
-            font-size: 1.6rem;
-            cursor: pointer;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-primary);
-        }
-        .btn-menu:hover {
-            background: var(--hover-bg);
-            transform: scale(0.96);
-        }
+  /* ===== Mercados ===== */
+  .btn-mercados {
+    width: 100%;
+    padding: 15px;
+    background: #16a085;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 12px;
+  }
+  .btn-mercados:hover { background: #117a65; }
 
-        .lista-inicial-header {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            margin-bottom: 1.8rem;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
+  .mercados-painel {
+    display: none;
+    margin-bottom: 20px;
+    border: 2px solid #16a085;
+    border-radius: 12px;
+    padding: 20px;
+    background: #f4fbf9;
+  }
+  .mercados-painel.ativa { display: block; }
+  .mercados-painel h3 {
+    color: #117a65;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+  }
+  .mercado-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+  .mercado-form input {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .mercado-form input:focus {
+    outline: none;
+    border-color: #16a085;
+  }
+  .mercado-form button {
+    padding: 10px 20px;
+    background: #16a085;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .mercado-form button:hover { background: #117a65; }
 
-        .btn-criar-lista {
-            background: var(--success);
-            color: white;
-            border: none;
-            padding: 12px 28px;
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-        }
-        .btn-criar-lista:hover {
-            background: var(--success-dark);
-            transform: scale(0.97);
-        }
+  .mercado-lista { margin-top: 10px; }
+  .mercado-card {
+    border: 1px solid #cfeee6;
+    border-radius: 10px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+  .mercado-card .cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .mercado-card .nome-mercado {
+    font-weight: bold;
+    color: #117a65;
+    font-size: 1rem;
+  }
+  .mercado-card .btn-remover-mercado {
+    background: #ff4757;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .mercado-card .btn-remover-mercado:hover { background: #d63031; }
+  .mercado-card .produtos { font-size: 0.88rem; color: #555; }
+  .mercado-card .produtos .tag {
+    display: inline-block;
+    background: #eaf7f3;
+    color: #117a65;
+    padding: 3px 9px;
+    border-radius: 12px;
+    margin: 3px 4px 3px 0;
+    font-size: 0.82rem;
+  }
 
-        .grade-listas {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
-            margin: 1.5rem 0 2rem 0;
-        }
-
-        .card-lista {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 1.6rem;
-            padding: 1.5rem 1.2rem;
-            box-shadow: var(--shadow);
-            transition: all 0.2s;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            position: relative;
-        }
-        .card-lista:hover {
-            transform: translateY(-6px);
-            border-color: var(--success);
-            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
-        }
-
-        .card-lista .lista-nome {
-            font-size: 1.3rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .card-lista .lista-meta {
-            display: flex;
-            justify-content: space-between;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            margin-top: 6px;
-        }
-
-        .card-lista .lista-itens-preview {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            border-top: 1px dashed var(--border);
-            padding-top: 10px;
-            margin-top: 6px;
-            display: flex;
-            justify-content: space-between;
-        }
-
-        .card-lista .badge-itens {
-            background: var(--bg-elevated);
-            padding: 4px 12px;
-            border-radius: 40px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-
-        .card-lista .btn-excluir-lista {
-            position: absolute;
-            top: 12px;
-            right: 14px;
-            background: transparent;
-            border: none;
-            font-size: 1.2rem;
-            cursor: pointer;
-            color: var(--text-muted);
-            transition: 0.2s;
-            padding: 4px 8px;
-            border-radius: 30px;
-        }
-        .card-lista .btn-excluir-lista:hover {
-            background: rgba(239, 68, 68, 0.1);
-            color: var(--danger);
-        }
-
-        .lista-vazia-placeholder {
-            text-align: center;
-            padding: 3rem 1rem;
-            color: var(--text-muted);
-            grid-column: 1 / -1;
-        }
-        .lista-vazia-placeholder span {
-            font-size: 3rem;
-            display: block;
-            margin-bottom: 12px;
-        }
-
-        .tela-lista-detalhe {
-            display: none;
-            animation: fadeUp 0.25s ease;
-        }
-
-        .tela-lista-detalhe.ativa {
-            display: block;
-        }
-
-        @keyframes fadeUp {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .voltar-btn {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            padding: 8px 20px;
-            border-radius: 40px;
-            font-weight: 500;
-            cursor: pointer;
-            color: var(--text-primary);
-            transition: 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 1.2rem;
-        }
-        .voltar-btn:hover {
-            background: var(--hover-bg);
-        }
-
-        .form-add {
-            background: var(--bg-elevated);
-            padding: 1.2rem;
-            border-radius: 1.2rem;
-            margin: 1.5rem 0 1.8rem 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: flex-end;
-            border: 1px solid var(--border);
-        }
-        .campo-add {
-            flex: 1;
-            min-width: 120px;
-        }
-        .campo-add label {
-            font-size: 0.7rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            display: block;
-            margin-bottom: 4px;
-        }
-        .campo-add input {
-            width: 100%;
-            padding: 12px 12px;
-            border: 1px solid var(--border);
-            border-radius: 60px;
-            font-size: 0.9rem;
-            background: var(--bg-card);
-            color: var(--text-primary);
-        }
-        .btn-add {
-            background: var(--success);
-            border: none;
-            padding: 12px 24px;
-            border-radius: 60px;
-            font-weight: bold;
-            color: white;
-            cursor: pointer;
-            margin-top: 22px;
-            transition: all 0.2s;
-        }
-        .btn-add:hover {
-            background: var(--success-dark);
-            transform: scale(0.98);
-        }
-
-        .tabela-lista {
-            width: 100%;
-            border-radius: 1.2rem;
-            overflow-x: auto;
-            margin: 1rem 0;
-        }
-        .lista-header {
-            display: grid;
-            grid-template-columns: 3fr 1fr 1.2fr 1.2fr 1.8fr;
-            background: var(--bg-elevated);
-            padding: 14px 12px;
-            border-radius: 1rem;
-            font-weight: 700;
-            margin-bottom: 8px;
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-        .item-row {
-            display: grid;
-            grid-template-columns: 3fr 1fr 1.2fr 1.2fr 1.8fr;
-            align-items: center;
-            background: var(--bg-card);
-            padding: 12px 12px;
-            margin: 6px 0;
-            border-radius: 1rem;
-            border: 1px solid var(--border);
-            transition: all 0.2s ease;
-            cursor: grab;
-            color: var(--text-primary);
-            position: relative;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-        }
-        .item-row.dragging {
-            opacity: 0.3;
-            cursor: grabbing;
-        }
-        .item-row.drag-over {
-            border-top: 3px solid var(--success);
-            margin-top: -3px;
-        }
-        .comprado .produto-nome {
-            text-decoration: line-through;
-            color: #22c55e;
-            opacity: 0.7;
-        }
-        .comprado {
-            background: var(--bg-elevated);
-            opacity: 0.85;
-            cursor: not-allowed !important;
-        }
-        .acoes {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .btn-acao {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            font-size: 1.1rem;
-            padding: 6px 10px;
-            border-radius: 40px;
-            cursor: pointer;
-            font-weight: bold;
-            color: var(--text-primary);
-            transition: all 0.2s;
-        }
-        .btn-acao:hover {
-            background: var(--hover-bg);
-            transform: scale(0.95);
-        }
-        .total-area {
-            text-align: right;
-            font-size: 1.7rem;
-            font-weight: 800;
-            margin-top: 1rem;
-            padding: 15px 20px;
-            background: var(--bg-elevated);
-            border-radius: 1.5rem;
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-        }
-
-        /* Double click indicator */
-        .item-row.double-tap-ready {
-            background: var(--hover-bg);
-            border-color: var(--info);
-            transform: scale(1.02);
-            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
-            transition: all 0.15s ease;
-        }
-
-        .item-row .double-tap-hint {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: var(--info);
-            color: white;
-            border-radius: 50%;
-            width: 28px;
-            height: 28px;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            font-weight: bold;
-            z-index: 10;
-            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
-            animation: pulse 0.8s ease;
-        }
-
-        .item-row.double-tap-ready .double-tap-hint {
-            display: flex;
-            animation: pulse 0.8s ease;
-        }
-
-        @keyframes pulse {
-            0% { transform: scale(0.5); opacity: 0; }
-            50% { transform: scale(1.2); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .item-action-menu {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(4px);
-            z-index: 999;
-            align-items: center;
-            justify-content: center;
-            animation: fadeIn 0.2s ease;
-        }
-
-        .item-action-menu.active {
-            display: flex;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .item-action-menu-content {
-            background: var(--bg-card);
-            border-radius: 2rem;
-            padding: 2rem;
-            max-width: 320px;
-            width: 90%;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            text-align: center;
-        }
-
-        .item-action-menu-content h3 {
-            color: var(--text-primary);
-            margin-bottom: 4px;
-        }
-
-        .item-action-menu-content .item-name-display {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            margin-bottom: 20px;
-        }
-
-        .item-action-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .item-action-buttons button {
-            padding: 14px;
-            border: 1px solid var(--border);
-            border-radius: 60px;
-            font-weight: 600;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            background: var(--bg-elevated);
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .item-action-buttons button:hover {
-            background: var(--hover-bg);
-            transform: scale(0.97);
-        }
-
-        .item-action-buttons .btn-danger-action {
-            color: var(--danger);
-            border-color: var(--danger);
-        }
-
-        .item-action-buttons .btn-danger-action:hover {
-            background: rgba(239, 68, 68, 0.1);
-        }
-
-        .item-action-buttons .btn-success-action {
-            color: var(--success);
-            border-color: var(--success);
-        }
-
-        .item-action-buttons .btn-success-action:hover {
-            background: rgba(16, 185, 129, 0.1);
-        }
-
-        .item-action-buttons .btn-info-action {
-            color: var(--info);
-            border-color: var(--info);
-        }
-
-        .item-action-buttons .btn-info-action:hover {
-            background: rgba(59, 130, 246, 0.1);
-        }
-
-        .item-action-close {
-            margin-top: 16px;
-            padding: 12px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: 0.2s;
-            width: 100%;
-        }
-
-        .item-action-close:hover {
-            color: var(--text-primary);
-        }
-
-        @media (max-width: 700px) {
-            .container {
-                padding: 1rem;
-            }
-            .lista-header,
-            .item-row {
-                grid-template-columns: 2fr 0.8fr 1fr 1fr 1.5fr;
-                font-size: 0.75rem;
-                gap: 4px;
-            }
-            .grade-listas {
-                grid-template-columns: 1fr;
-            }
-            .titulo-app {
-                font-size: 1.5rem;
-            }
-            .logo-img {
-                width: 40px;
-                height: 40px;
-            }
-            .item-row .double-tap-hint {
-                width: 24px;
-                height: 24px;
-                font-size: 11px;
-                top: -6px;
-                right: -6px;
-            }
-        }
-
-        .modal-confirmacao,
-        .modal-edicao,
-        .modal-menu {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(4px);
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-        .modal-confirmacao-conteudo,
-        .modal-edicao-conteudo,
-        .modal-menu-conteudo {
-            background: var(--bg-card);
-            max-width: 400px;
-            width: 90%;
-            border-radius: 2rem;
-            padding: 1.8rem;
-            text-align: center;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-        }
-        .modal-confirmacao-botoes,
-        .modal-edicao-botoes {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-        .btn-confirmar {
-            background: var(--success);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            min-width: 120px;
-        }
-        .btn-confirmar:hover {
-            background: var(--success-dark);
-            transform: scale(0.96);
-        }
-        .btn-cancelar {
-            background: var(--bg-elevated);
-            color: var(--text-primary);
-            border: 1px solid var(--border);
-            padding: 12px 30px;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            min-width: 120px;
-        }
-        .btn-cancelar:hover {
-            background: var(--hover-bg);
-            transform: scale(0.96);
-        }
-        .btn-danger {
-            background: var(--danger);
-            color: white;
-            border: none;
-            padding: 12px 30px;
-            border-radius: 40px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.2s;
-            min-width: 120px;
-        }
-        .btn-danger:hover {
-            background: #dc2626;
-            transform: scale(0.96);
-        }
-        .auth-input {
-            width: 100%;
-            padding: 16px;
-            margin-bottom: 16px;
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            color: var(--text-primary);
-            font-size: 16px;
-        }
-        .auth-input:focus {
-            outline: none;
-            border-color: var(--success);
-        }
-
-        .modal-menu-opcoes {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin: 20px 0;
-        }
-        .modal-menu-opcoes button {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            padding: 12px 16px;
-            border-radius: 60px;
-            font-size: 1rem;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            justify-content: center;
-            color: var(--text-primary);
-            transition: all 0.2s;
-        }
-        .modal-menu-opcoes button:hover {
-            background: var(--hover-bg);
-            transform: scale(0.98);
-        }
-        .modal-menu-opcoes .danger-item {
-            color: var(--danger);
-        }
-        .modal-menu-opcoes .danger-item:hover {
-            background: rgba(239, 68, 68, 0.1);
-        }
-        .menu-divider {
-            height: 1px;
-            background: var(--border);
-            margin: 4px 0;
-        }
-        .btn-fechar-modal {
-            background: var(--bg-elevated);
-            border: 1px solid var(--border);
-            padding: 10px 20px;
-            border-radius: 40px;
-            font-weight: 500;
-            cursor: pointer;
-            margin-top: 10px;
-            color: var(--text-primary);
-            transition: all 0.2s;
-        }
-        .btn-fechar-modal:hover {
-            background: var(--hover-bg);
-        }
-
-        .modal-salvar-login {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
-            align-items: center;
-            justify-content: center;
-            z-index: 1100;
-        }
-        .modal-salvar-login.active {
-            display: flex;
-        }
-        .modal-salvar-login-conteudo {
-            background: var(--bg-card);
-            max-width: 350px;
-            width: 90%;
-            border-radius: 2rem;
-            padding: 2rem;
-            text-align: center;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            color: var(--text-primary);
-            animation: slideUp 0.3s ease;
-        }
-        @keyframes slideUp {
-            from {
-                transform: translateY(30px) scale(0.95);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0) scale(1);
-                opacity: 1;
-            }
-        }
-        .modal-salvar-login-conteudo .emoji {
-            font-size: 48px;
-            margin-bottom: 12px;
-        }
-        .modal-salvar-login-botoes {
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            flex-wrap: wrap;
-        }
-        .modal-salvar-login-botoes button {
-            padding: 12px 30px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 15px;
-            cursor: pointer;
-            border: none;
-            transition: all 0.2s;
-            min-width: 120px;
-        }
-        .btn-salvar-login {
-            background: var(--success);
-            color: white;
-        }
-        .btn-salvar-login:hover {
-            background: var(--success-dark);
-            transform: scale(0.96);
-        }
-        .btn-nao-salvar {
-            background: var(--bg-elevated);
-            color: var(--text-primary);
-            border: 1px solid var(--border) !important;
-        }
-        .btn-nao-salvar:hover {
-            background: var(--hover-bg);
-            transform: scale(0.96);
-        }
-
-        .code-modal textarea {
-            width: 100%;
-            min-height: 200px;
-            max-height: 350px;
-            padding: 14px;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            background: var(--bg-elevated);
-            color: var(--text-primary);
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            resize: vertical;
-            margin-bottom: 16px;
-            line-height: 1.6;
-        }
-        .code-modal textarea:focus {
-            outline: none;
-            border-color: var(--success);
-        }
-        .code-modal .modal-actions {
-            display: flex;
-            gap: 10px;
-        }
-        .code-modal .modal-actions button {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .code-modal .btn-primary {
-            background: var(--success);
-            color: white;
-        }
-        .code-modal .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-        }
-        .code-modal .btn-secondary {
-            background: var(--bg-elevated);
-            color: var(--text-secondary);
-        }
-        .code-modal .btn-secondary:hover {
-            background: var(--hover-bg);
-        }
-
-        .auth-screen {
-            background: var(--bg-page);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 80vh;
-        }
-        .auth-card {
-            background: var(--bg-card);
-            border-radius: 40px;
-            padding: 32px 24px;
-            width: 100%;
-            max-width: 340px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-            text-align: center;
-        }
-        .auth-card h2 {
-            font-size: 28px;
-            font-weight: 700;
-            margin-bottom: 8px;
-            color: var(--text-primary);
-        }
-        .auth-card .sub {
-            color: var(--text-secondary);
-            margin-bottom: 28px;
-            font-size: 14px;
-        }
-        .auth-btn {
-            width: 100%;
-            background: var(--success);
-            color: white;
-            border: none;
-            padding: 16px;
-            border-radius: 30px;
-            font-weight: 700;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 8px;
-            transition: all 0.2s;
-        }
-        .auth-btn:hover {
-            background: var(--success-dark);
-            transform: scale(0.98);
-        }
-        .auth-link {
-            text-align: center;
-            margin-top: 20px;
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-        .auth-link a {
-            color: var(--success);
-            font-weight: 600;
-            text-decoration: none;
-            cursor: pointer;
-        }
-
-        .back-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 1.2rem;
-        }
-        .back-header .voltar-btn {
-            margin-bottom: 0;
-        }
-        .back-header h3 {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin: 0;
-        }
-    </style>
+  /* Relatório PDF */
+  #relatorio-pdf {
+    position: absolute;
+    left: -9999px;
+    width: 760px;
+    background: #fff;
+    padding: 40px;
+    font-family: Arial, sans-serif;
+  }
+  #relatorio-pdf h2 {
+    color: #764ba2;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+  #relatorio-pdf .data {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+    font-size: 0.9rem;
+  }
+  #relatorio-pdf table { width: 100%; border-collapse: collapse; }
+  #relatorio-pdf th, #relatorio-pdf td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+  #relatorio-pdf th {
+    background: #764ba2;
+    color: #fff;
+  }
+  #relatorio-pdf .total-final {
+    margin-top: 20px;
+    text-align: right;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #764ba2;
+  }
+  #relatorio-pdf .mais-barato-cell {
+    background: #d4f7e4;
+    color: #1e8449;
+    font-weight: bold;
+    text-align: right;
+  }
+</style>
 </head>
 <body>
-    <div class="container" id="appContainer">
+<div class="app">
+  <h1>🛒 Lista de Compras</h1>
 
-        <!-- TELA DE LOGIN -->
-        <div id="loginScreen" class="auth-screen" style="display:flex;">
-            <div class="auth-card">
-                <h2>🛒 Lista de Compras</h2>
-                <div class="sub">Organize suas compras</div>
-                <div id="loginErrorMsg" style="color:#ef4444; font-size:13px; margin-bottom:12px;"></div>
-                <input type="text" id="loginNome" class="auth-input" placeholder="Nome do usuário">
-                <input type="password" id="loginSenha" class="auth-input" placeholder="Senha (apenas números)" inputmode="numeric" pattern="[0-9]*">
-                <button id="loginBtn" class="auth-btn">Entrar</button>
-                <div class="auth-link">Não tem conta? <a id="showRegLink">Criar nova conta</a></div>
-            </div>
-        </div>
+  <div class="form">
+    <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
+    <input type="number" id="valor" placeholder="Valor (R$)" step="0.01" min="0">
+    <button onclick="adicionar()">Adicionar</button>
+  </div>
 
-        <!-- TELA DE REGISTRO -->
-        <div id="regScreen" class="auth-screen" style="display:none;">
-            <div class="auth-card">
-                <h2>📝 Criar Conta</h2>
-                <div class="sub">Comece a organizar suas compras</div>
-                <div id="regErrorMsg" style="color:#ef4444; font-size:13px; margin-bottom:12px;"></div>
-                <input type="text" id="regNome" class="auth-input" placeholder="Nome do usuário">
-                <input type="password" id="regSenha" class="auth-input" placeholder="Senha (apenas números)" inputmode="numeric" pattern="[0-9]*">
-                <input type="password" id="regConfirm" class="auth-input" placeholder="Confirmar senha" inputmode="numeric" pattern="[0-9]*">
-                <button id="registerBtn" class="auth-btn">Criar Conta</button>
-                <div class="auth-link">Já tem conta? <a id="showLoginLink">Fazer login</a></div>
-            </div>
-        </div>
+  <!-- Tabela dinâmica: colunas são geradas conforme mercados cadastrados -->
+  <div class="tabela-wrap">
+    <table id="tabela">
+      <thead id="cabecalho-tabela"></thead>
+      <tbody id="corpo-tabela"></tbody>
+    </table>
+  </div>
 
-        <!-- ===== APP PRINCIPAL ===== -->
-        <div id="mainApp" style="display:none;">
+  <div class="total-box">
+    <span>Total:</span>
+    <span id="total">R$ 0,00</span>
+  </div>
 
-            <!-- topo -->
-            <div class="topo-app">
-                <div class="logo-area">
-                    <img src="https://i.ibb.co/rRkg5w7T/logo-lista.png" alt="Logo" class="logo-img" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2248%22 height=%2248%22 viewBox=%220 0 48 48%22%3E%3Crect width=%2248%22 height=%2248%22 rx=%2224%22 fill=%22%2310b981%22/%3E%3Ctext x=%2224%22 y=%2232%22 text-anchor=%22middle%22 font-size=%2224%22 fill=%22white%22 font-family=%22system-ui%22%3E🛒%3C/text%3E%3C/svg%3E'">
-                    <h1 class="titulo-app">Minha Lista</h1>
-                </div>
-                <div style="display:flex; gap:15px; align-items:center;">
-                    <span class="usuario-info">👤 <strong id="nomeUsuario"></strong></span>
-                    <button class="btn-menu" id="menuBtn" aria-label="Menu">⋮</button>
-                </div>
-            </div>
+  <button class="btn-mercados" onclick="toggleMercados()">
+    🏪 Gerenciar mercados e preços de referência
+  </button>
 
-            <!-- ===== TELA INICIAL – GRADE DE LISTAS ===== -->
-            <div id="telaInicialListas">
-                <div class="lista-inicial-header">
-                    <button class="btn-criar-lista" onclick="mostrarModalNovaLista()">➕ Criar nova lista</button>
-                </div>
-                <div id="gradeListas" class="grade-listas"></div>
-            </div>
-
-            <!-- ===== TELA DE DETALHE DA LISTA ===== -->
-            <div id="telaDetalheLista" class="tela-lista-detalhe">
-                <div class="back-header">
-                    <button class="voltar-btn" onclick="voltarParaListas()">← Voltar</button>
-                    <h3 id="nomeListaDetalhe"></h3>
-                </div>
-
-                <div class="form-add">
-                    <div class="campo-add" style="flex:2"><label>🏷️ Produto</label><input type="text" id="produto" placeholder="Ex: Arroz"></div>
-                    <div class="campo-add"><label>📦 Qtd</label><input type="number" id="quantidade" value="1" min="1"></div>
-                    <div class="campo-add"><label>💰 Preço (R$)</label><input type="number" id="preco" step="0.01" placeholder="0,00"></div>
-                    <button class="btn-add" onclick="adicionarItem()">➕ Adicionar</button>
-                </div>
-
-                <div class="tabela-lista">
-                    <div class="lista-header"><span>Produto</span><span>Quant.</span><span>Preço</span><span>Subtotal</span><span>Ações</span></div>
-                    <div id="listaContainer"></div>
-                </div>
-                <div class="total-area">🧾 TOTAL: R$ <span id="total">0.00</span></div>
-            </div>
-
-        </div><!-- /mainApp -->
-    </div><!-- /container -->
-
-    <!-- FLOATING ACTION MENU FOR ITEM (Double Tap) -->
-    <div id="itemActionMenu" class="item-action-menu">
-        <div class="item-action-menu-content">
-            <h3>📌 Opções do Item</h3>
-            <div class="item-name-display" id="actionItemName">Item</div>
-            <div class="item-action-buttons">
-                <button class="btn-info-action" onclick="actionEditarItem()">✏️ Editar</button>
-                <button class="btn-success-action" onclick="actionAlternarComprado()">✔️ Marcar/Desmarcar</button>
-                <button class="btn-danger-action" onclick="actionExcluirItem()">🗑️ Excluir</button>
-            </div>
-            <button class="item-action-close" onclick="fecharItemActionMenu()">✕ Fechar</button>
-        </div>
+  <div class="mercados-painel" id="mercados-painel">
+    <h3>🏪 Mercados cadastrados</h3>
+    <div class="mercado-form">
+      <input type="text" id="nome-mercado" placeholder="Nome do mercado (ex: Atacadão)" autocomplete="off">
+      <button onclick="adicionarMercado()">Cadastrar mercado</button>
     </div>
+    <div class="mercado-lista" id="mercado-lista"></div>
+  </div>
 
-    <!-- MODAIS -->
-    <div id="modalNovaLista" class="modal-confirmacao">
-        <div class="modal-confirmacao-conteudo">
-            <p style="font-size:1.2rem; font-weight:600;">📝 Criar nova lista</p>
-            <input type="text" id="novaListaNome" class="auth-input" placeholder="Nome da lista" style="margin-top:12px;">
-            <div class="modal-confirmacao-botoes">
-                <button class="btn-confirmar" onclick="criarNovaLista()">Criar</button>
-                <button class="btn-cancelar" onclick="fecharModalNovaLista()">Cancelar</button>
-            </div>
+  <button class="btn-analisar" id="btn-analisar" onclick="analisarPrecos()" disabled>
+    🔍 Recalcular análise de preços
+  </button>
+
+  <div class="analise-box" id="analise-box"></div>
+
+  <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
+    📄 Gerar Lista em PDF
+  </button>
+</div>
+
+<div id="relatorio-pdf"></div>
+
+<script>
+  let itens = [];
+  let analiseAtual = null;
+  let mercados = [];
+
+  const BASE_PRECOS = {
+    'arroz':       { min: 18.00, medio: 24.00, max: 30.00 },
+    'feijão':      { min: 6.00,  medio: 9.00,  max: 13.00 },
+    'açúcar':      { min: 3.50,  medio: 5.00,  max: 7.00 },
+    'café':        { min: 12.00, medio: 18.00, max: 25.00 },
+    'leite':       { min: 3.50,  medio: 4.80,  max: 6.50 },
+    'pão':         { min: 5.00,  medio: 8.00,  max: 12.00 },
+    'ovo':         { min: 10.00, medio: 15.00, max: 22.00 },
+    'óleo':        { min: 6.00,  medio: 8.50,  max: 12.00 },
+    'macarrão':    { min: 3.00,  medio: 5.00,  max: 8.00 },
+    'carne':       { min: 25.00, medio: 38.00, max: 55.00 },
+    'frango':      { min: 12.00, medio: 18.00, max: 26.00 },
+    'peixe':       { min: 20.00, medio: 32.00, max: 48.00 },
+    'banana':      { min: 4.00,  medio: 6.50,  max: 10.00 },
+    'maçã':        { min: 6.00,  medio: 9.00,  max: 14.00 },
+    'tomate':      { min: 5.00,  medio: 8.00,  max: 13.00 },
+    'batata':      { min: 4.00,  medio: 6.50,  max: 10.00 },
+    'cebola':      { min: 4.00,  medio: 6.00,  max: 9.00 },
+    'alface':      { min: 3.00,  medio: 5.00,  max: 8.00 },
+    'sabão':       { min: 8.00,  medio: 14.00, max: 22.00 },
+    'detergente':  { min: 2.00,  medio: 3.50,  max: 5.50 },
+    'papel higiênico': { min: 12.00, medio: 20.00, max: 32.00 },
+    'shampoo':     { min: 12.00, medio: 20.00, max: 35.00 },
+    'pasta de dente': { min: 5.00, medio: 8.00, max: 13.00 },
+    'refrigerante':{ min: 5.00,  medio: 8.00,  max: 12.00 },
+    'suco':        { min: 6.00,  medio: 10.00, max: 15.00 },
+    'água':        { min: 1.50,  medio: 2.50,  max: 4.00 },
+    'cerveja':     { min: 3.50,  medio: 6.00,  max: 10.00 },
+    'biscoito':    { min: 3.00,  medio: 5.50,  max: 9.00 },
+    'manteiga':    { min: 8.00,  medio: 12.00, max: 18.00 },
+    'queijo':      { min: 15.00, medio: 25.00, max: 40.00 },
+    'presunto':    { min: 10.00, medio: 16.00, max: 25.00 },
+    'iogurte':     { min: 3.00,  medio: 5.00,  max: 8.00 },
+    'ração':       { min: 20.00, medio: 35.00, max: 55.00 }
+  };
+
+  function normalizar(str) {
+    return str.toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+  }
+
+  function salvarMercados() { localStorage.setItem('mercadosRef', JSON.stringify(mercados)); }
+  function carregarMercados() {
+    const salvo = localStorage.getItem('mercadosRef');
+    if (salvo) { try { mercados = JSON.parse(salvo); } catch(e) { mercados = []; } }
+    renderizarMercados();
+  }
+
+  function toggleMercados() {
+    document.getElementById('mercados-painel').classList.toggle('ativa');
+  }
+
+  function adicionarMercado() {
+    const nome = document.getElementById('nome-mercado').value.trim();
+    if (!nome) { alert('Digite o nome do mercado!'); return; }
+    mercados.push({ id: Date.now(), nome, precos: {} });
+    document.getElementById('nome-mercado').value = '';
+    salvarMercados();
+    renderizarMercados();
+    renderizar();
+    limparAnalise();
+  }
+
+  function removerMercado(id) {
+    if (!confirm('Remover este mercado e todos os seus preços de referência?')) return;
+    mercados = mercados.filter(m => m.id !== id);
+    salvarMercados();
+    renderizarMercados();
+    renderizar();
+    limparAnalise();
+  }
+
+  function adicionarPrecoMercado(mercadoId) {
+    const inputProd = document.getElementById('prod-' + mercadoId);
+    const inputValor = document.getElementById('val-' + mercadoId);
+    const nomeProd = inputProd.value.trim();
+    const valor = parseFloat(inputValor.value);
+
+    if (!nomeProd) { alert('Digite o nome do produto!'); return; }
+    if (isNaN(valor) || valor < 0) { alert('Digite um valor válido!'); return; }
+
+    const mercado = mercados.find(m => m.id === mercadoId);
+    if (!mercado) return;
+
+    const chave = normalizar(nomeProd);
+    mercado.precos[chave] = valor;
+
+    inputProd.value = '';
+    inputValor.value = '';
+    inputProd.focus();
+
+    salvarMercados();
+    renderizarMercados();
+    renderizar();
+    limparAnalise();
+  }
+
+  function removerPrecoMercado(mercadoId, chave) {
+    const mercado = mercados.find(m => m.id === mercadoId);
+    if (!mercado) return;
+    delete mercado.precos[chave];
+    salvarMercados();
+    renderizarMercados();
+    renderizar();
+    limparAnalise();
+  }
+
+  function renderizarMercados() {
+    const lista = document.getElementById('mercado-lista');
+    lista.innerHTML = '';
+
+    if (mercados.length === 0) {
+      lista.innerHTML = '<p class="vazio">Nenhum mercado cadastrado. Cadastre um mercado e adicione os preços dos produtos para usar como referência na análise.</p>';
+      return;
+    }
+
+    mercados.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'mercado-card';
+
+      const chaves = Object.keys(m.precos);
+      let tags = '';
+      if (chaves.length === 0) {
+        tags = '<span style="color:#aaa;font-size:0.85rem">Sem preços cadastrados ainda.</span>';
+      } else {
+        chaves.forEach(chave => {
+          const valor = m.precos[chave];
+          tags += `<span class="tag">${chave} — R$ ${valor.toFixed(2).replace('.', ',')}
+            <button onclick="removerPrecoMercado(${m.id}, '${chave}')"
+              style="background:none;border:none;color:#d63031;cursor:pointer;font-weight:bold;margin-left:4px">×</button>
+          </span>`;
+        });
+      }
+
+      card.innerHTML = `
+        <div class="cabecalho">
+          <span class="nome-mercado">🏪 ${m.nome}</span>
+          <button class="btn-remover-mercado" onclick="removerMercado(${m.id})">Remover mercado</button>
         </div>
-    </div>
-
-    <!-- MODAL MENU -->
-    <div id="modalMenu" class="modal-menu">
-        <div class="modal-menu-conteudo">
-            <h3>⚙️ Opções</h3>
-            <div class="modal-menu-opcoes">
-                <button id="btnModoEscuro" onclick="toggleModoEscuro(); fecharModalMenu();"><span>🌙</span> Alternar Tema</button>
-                <button onclick="abrirModalExportarCodigo(); fecharModalMenu();"><span>📤</span> Exportar Código</button>
-                <button onclick="abrirModalImportarCodigo(); fecharModalMenu();"><span>📥</span> Importar Código</button>
-                <div class="menu-divider"></div>
-                <button onclick="abrirModalAlterarSenha(); fecharModalMenu();"><span>🔐</span> Alterar Senha</button>
-                <div class="menu-divider"></div>
-                <button onclick="abrirModalExcluirConta(); fecharModalMenu();" class="danger-item"><span>🗑️</span> Excluir Conta</button>
-                <div class="menu-divider"></div>
-                <button onclick="sair(); fecharModalMenu();"><span>🚪</span> Sair</button>
-            </div>
-            <button class="btn-fechar-modal" onclick="fecharModalMenu()">Fechar</button>
+        <div class="produtos">${tags}</div>
+        <div class="mercado-form" style="margin-top:10px;margin-bottom:0">
+          <input type="text" id="prod-${m.id}" placeholder="Produto" autocomplete="off">
+          <input type="number" id="val-${m.id}" placeholder="Valor (R$)" step="0.01" min="0">
+          <button onclick="adicionarPrecoMercado(${m.id})">+ Adicionar preço</button>
         </div>
-    </div>
+      `;
+      lista.appendChild(card);
+    });
+  }
 
-    <!-- MODAL CÓDIGO -->
-    <div id="codeModal" class="modal-confirmacao code-modal">
-        <div class="modal-confirmacao-conteudo">
-            <h3 id="codeModalTitle">📤 Exportar Código</h3>
-            <p class="sub" id="codeModalSub" style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">Copie o código abaixo para fazer backup</p>
-            <textarea id="codeTextarea" placeholder="Cole aqui o código..."></textarea>
-            <div class="modal-actions">
-                <button id="codeModalCancel" class="btn-secondary">Cancelar</button>
-                <button id="codeModalAction" class="btn-primary">📋 Copiar</button>
-            </div>
-        </div>
-    </div>
+  // Busca os preços de um produto em todos os mercados cadastrados
+  function precosDoProdutoEmMercados(nome) {
+    const norm = normalizar(nome);
+    const resultado = {}; // { mercadoId: valor }
 
-    <!-- MODAL ALTERAR SENHA -->
-    <div id="changePasswordModal" class="modal-confirmacao">
-        <div class="modal-confirmacao-conteudo">
-            <h3>🔐 Alterar Senha</h3>
-            <div class="edit-modal-field" style="margin:12px 0;">
-                <label>Senha atual</label>
-                <input type="password" id="oldPassword" class="auth-input" placeholder="Senha atual" inputmode="numeric" pattern="[0-9]*">
-            </div>
-            <div class="edit-modal-field" style="margin:12px 0;">
-                <label>Nova senha</label>
-                <input type="password" id="newPassword" class="auth-input" placeholder="Nova senha" inputmode="numeric" pattern="[0-9]*">
-            </div>
-            <div class="edit-modal-field" style="margin:12px 0;">
-                <label>Confirmar nova senha</label>
-                <input type="password" id="confirmNewPassword" class="auth-input" placeholder="Confirmar" inputmode="numeric" pattern="[0-9]*">
-            </div>
-            <div id="changePwdError" style="color:var(--danger); font-size:12px; margin-bottom:12px;"></div>
-            <div class="modal-confirmacao-botoes">
-                <button id="confirmChangePasswordBtn" class="btn-confirmar">Alterar</button>
-                <button id="cancelChangePasswordBtn" class="btn-cancelar">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL EXCLUIR CONTA -->
-    <div id="deleteAccountModal" class="modal-confirmacao">
-        <div class="modal-confirmacao-conteudo">
-            <h3 style="color: var(--danger);">⚠️ EXCLUIR CONTA</h3>
-            <p style="font-size:14px; margin:16px 0;">Ação <strong>IRREVERSÍVEL</strong>. Todos os dados serão perdidos.</p>
-            <p style="font-size:13px; margin-bottom:16px;">Digite sua senha para confirmar: <strong id="deleteAccountName"></strong></p>
-            <input type="password" id="deleteConfirmPassword" class="auth-input" placeholder="Sua senha" inputmode="numeric" pattern="[0-9]*">
-            <div class="modal-confirmacao-botoes">
-                <button id="confirmDeleteAccountBtn" class="btn-danger">Excluir Conta</button>
-                <button id="cancelDeleteAccountBtn" class="btn-cancelar">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL SALVAR LOGIN -->
-    <div id="modalSalvarLogin" class="modal-salvar-login">
-        <div class="modal-salvar-login-conteudo">
-            <div class="emoji">🔐</div>
-            <h3>Salvar login?</h3>
-            <p>Deseja salvar suas credenciais para não precisar digitar novamente?</p>
-            <div class="modal-salvar-login-botoes">
-                <button class="btn-salvar-login" onclick="confirmarSalvarLogin()">✅ Sim</button>
-                <button class="btn-nao-salvar" onclick="cancelarSalvarLogin()">❌ Não</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL EDIÇÃO -->
-    <div id="modalEdicao" class="modal-edicao">
-        <div class="modal-edicao-conteudo">
-            <p style="font-size:1.2rem; font-weight:600;">✏️ Editar Item</p>
-            <div class="edit-modal-field" style="margin:12px 0;">
-                <label>Produto</label>
-                <input type="text" id="editNome" class="auth-input" placeholder="Nome">
-            </div>
-            <div class="edit-modal-field" style="margin:12px 0;">
-                <label>Quantidade</label>
-                <input type="number" id="editQuantidade" class="auth-input" value="1" min="1">
-            </div>
-            <div class="edit-modal-field" style="margin:12px 0;">
-                <label>Preço (R$)</label>
-                <input type="number" id="editPreco" class="auth-input" step="0.01" placeholder="0,00">
-            </div>
-            <div class="modal-edicao-botoes">
-                <button class="btn-confirmar" onclick="salvarEdicao()">Salvar</button>
-                <button class="btn-cancelar" onclick="fecharModalEdicao()">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // ==================== ESTADO GLOBAL ====================
-        let usuarioAtual = "";
-        let listas = ["default"];
-        let listaAtual = "default";
-        let currentListItems = [];
-        let totalGeral = 0;
-        let loginPendente = { usuario: null, senha: null };
-        let draggedItemId = null;
-        let editandoItemId = null;
-        let actionItemId = null;
-
-        // Double tap detection
-        let lastTapTime = 0;
-        let doubleTapItemId = null;
-        const DOUBLE_TAP_DELAY = 500;
-
-        // ==================== DOM REFS ====================
-        const listaContainer = document.getElementById("listaContainer");
-        const totalSpan = document.getElementById("total");
-        const gradeListas = document.getElementById("gradeListas");
-        const telaInicial = document.getElementById("telaInicialListas");
-        const telaDetalhe = document.getElementById("telaDetalheLista");
-        const nomeListaDetalhe = document.getElementById("nomeListaDetalhe");
-
-        // ==================== FUNÇÕES DE USUÁRIO ====================
-        function loadDeletedUsers() {
-            try { return JSON.parse(localStorage.getItem("deletedUsersLista") || "{}"); } catch (e) { return {}; }
+    mercados.forEach(m => {
+      if (m.precos[norm] !== undefined) {
+        resultado[m.id] = m.precos[norm];
+      } else {
+        for (const chave in m.precos) {
+          if (norm.includes(chave) || chave.includes(norm)) {
+            resultado[m.id] = m.precos[chave];
+            break;
+          }
         }
+      }
+    });
+    return resultado;
+  }
 
-        function saveDeletedUsers(deleted) { localStorage.setItem("deletedUsersLista", JSON.stringify(deleted)); }
+  // Busca referência combinando mercados + base fixa
+  function buscarReferencia(nome) {
+    const precosMercados = precosDoProdutoEmMercados(nome);
+    const valores = Object.values(precosMercados);
 
-        function registrarUsuario(nome, senha) {
-            let users = JSON.parse(localStorage.getItem("listaUsers") || "{}");
-            let deletedUsers = loadDeletedUsers();
-            if (deletedUsers[nome]) {
-                const deletionTime = deletedUsers[nome].deletedAt;
-                const now = Date.now();
-                const sevenDaysInMs = 7 * 24 * 60 * 60 * 1000;
-                const timeLeft = sevenDaysInMs - (now - deletionTime);
-                if (timeLeft > 0) {
-                    const daysLeft = Math.ceil(timeLeft / (24 * 60 * 60 * 1000));
-                    throw new Error(`Este nome foi excluído há menos de 7 dias. Aguarde ${daysLeft} dia(s).`);
-                } else {
-                    delete deletedUsers[nome];
-                    saveDeletedUsers(deletedUsers);
-                }
-            }
-            if (users[nome]) throw new Error("Usuário já existe!");
-            if (!/^\d+$/.test(senha)) throw new Error("A senha deve conter apenas números!");
-            users[nome] = { senha, listas: ["default"], dados: {} };
-            localStorage.setItem("listaUsers", JSON.stringify(users));
-            return true;
+    if (valores.length > 0) {
+      const min = Math.min(...valores);
+      const max = Math.max(...valores);
+      const medio = valores.reduce((s, v) => s + v, 0) / valores.length;
+      return { min, medio, max, origem: 'mercados', qtdMercados: valores.length, precosMercados };
+    }
+
+    const norm = normalizar(nome);
+    if (BASE_PRECOS[norm]) return { ...BASE_PRECOS[norm], origem: 'base', precosMercados: {} };
+    for (const chave in BASE_PRECOS) {
+      if (norm.includes(chave) || chave.includes(norm)) {
+        return { ...BASE_PRECOS[chave], origem: 'base', precosMercados: {} };
+      }
+    }
+    return null;
+  }
+
+  // ===== NOVO: tabela com colunas de mercados + destaque do mais barato =====
+  function renderizarTabelaComMercados() {
+    const thead = document.getElementById('cabecalho-tabela');
+    const tbody = document.getElementById('corpo-tabela');
+
+    // Cabeçalho: Produto | Seu valor | (colunas de cada mercado) | Status | Ações
+    let thHTML = '<tr>';
+    thHTML += '<th>Produto</th>';
+    thHTML += '<th style="text-align:right">Seu valor</th>';
+    mercados.forEach(m => {
+      thHTML += `<th class="mercado-col" style="text-align:right">${m.nome}</th>`;
+    });
+    thHTML += '<th style="text-align:center">Status</th>';
+    thHTML += '<th></th>';
+    thHTML += '</tr>';
+    thead.innerHTML = thHTML;
+
+    tbody.innerHTML = '';
+
+    if (itens.length === 0) {
+      const colspan = 4 + mercados.length;
+      tbody.innerHTML = `<tr><td colspan="${colspan}" class="vazio">Nenhum item adicionado ainda.</td></tr>`;
+      return;
+    }
+
+    itens.forEach(item => {
+      const precosMercados = precosDoProdutoEmMercados(item.nome);
+      const valores = Object.values(precosMercados);
+      const menor = valores.length > 0 ? Math.min(...valores) : null;
+
+      // Referência combinada (mercados + base fixa)
+      const ref = buscarReferencia(item.nome);
+
+      // Status do "seu valor"
+      let statusClasse = 'ok';
+      let statusLabel = '⚡ Na média';
+      let seuPrecoClasse = '';
+      if (ref) {
+        if (item.valor > ref.max) {
+          statusClasse = 'caro'; statusLabel = '⚠️ Acima do máx'; seuPrecoClasse = 'caro';
+        } else if (item.valor < ref.min) {
+          statusClasse = 'bom'; statusLabel = '✅ Abaixo do mín'; seuPrecoClasse = 'bom';
+        } else if (item.valor <= ref.medio) {
+          statusClasse = 'bom'; statusLabel = '👍 Bom preço'; seuPrecoClasse = 'bom';
+        } else {
+          statusClasse = 'ok'; statusLabel = '⚡ Na média'; seuPrecoClasse = 'ok';
         }
+      } else {
+        statusClasse = 'ok'; statusLabel = 'Sem referência';
+      }
 
-        function loginUsuario(nome, senha) {
-            let users = JSON.parse(localStorage.getItem("listaUsers") || "{}");
-            if (!users[nome]) {
-                registrarUsuario(nome, senha);
-                return { success: true, isNew: true };
-            }
-            if (users[nome].senha !== senha) throw new Error("Senha incorreta!");
-            return { success: true };
+      const tr = document.createElement('tr');
+
+      // Célula produto
+      let cells = `<td>${item.nome}</td>`;
+
+      // Célula "seu valor"
+      cells += `<td class="valor seu-preco ${seuPrecoClasse}">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
+
+      // Células de cada mercado
+      mercados.forEach(m => {
+        const precoMercado = precosMercados[m.id];
+        if (precoMercado === undefined) {
+          cells += `<td class="mercado-valor"><span class="sem-preco">—</span></td>`;
+        } else {
+          const ehMaisBarato = menor !== null && precoMercado === menor;
+          const classe = ehMaisBarato ? 'mercado-valor mais-barato' : 'mercado-valor';
+          cells += `<td class="${classe}" style="text-align:right">R$ ${precoMercado.toFixed(2).replace('.', ',')}</td>`;
         }
+      });
 
-        function excluirUsuario(nome, senha) {
-            let users = JSON.parse(localStorage.getItem("listaUsers") || "{}");
-            if (!users[nome] || users[nome].senha !== senha) return false;
-            let deletedUsers = loadDeletedUsers();
-            deletedUsers[nome] = { deletedAt: Date.now(), originalName: nome };
-            saveDeletedUsers(deletedUsers);
-            for (let i = 0; i < localStorage.length; i++) {
-                const k = localStorage.key(i);
-                if (k && (k.startsWith(`lista_${nome}`) || k === `listas_${nome}`)) localStorage.removeItem(k);
-            }
-            delete users[nome];
-            localStorage.setItem("listaUsers", JSON.stringify(users));
-            if (localStorage.getItem("login_lembrado_usuario") === nome) {
-                localStorage.removeItem("login_lembrado_usuario");
-                localStorage.removeItem("login_lembrado_senha");
-            }
-            return true;
-        }
+      // Status
+      cells += `<td style="text-align:center"><span class="badge ${statusClasse}">${statusLabel}</span></td>`;
 
-        // ==================== LOGIN SALVO ====================
-        function salvarLoginLembrado(usuario, senha) {
-            localStorage.setItem("login_lembrado_usuario", usuario);
-            localStorage.setItem("login_lembrado_senha", senha);
-        }
+      // Ações
+      cells += `<td class="acoes"><button class="btn-remover" onclick="remover(${item.id})">✕</button></td>`;
 
-        function limparLoginLembrado() {
-            localStorage.removeItem("login_lembrado_usuario");
-            localStorage.removeItem("login_lembrado_senha");
-        }
+      tr.innerHTML = cells;
+      tbody.appendChild(tr);
+    });
+  }
 
-        function carregarLoginLembrado() {
-            const u = localStorage.getItem("login_lembrado_usuario");
-            const s = localStorage.getItem("login_lembrado_senha");
-            if (u && s) {
-                document.getElementById("loginNome").value = u;
-                document.getElementById("loginSenha").value = s;
-                return true;
-            }
-            return false;
-        }
+  function carregar() {
+    const salvo = localStorage.getItem('listaCompras');
+    if (salvo) { itens = JSON.parse(salvo); renderizar(); }
+  }
+  function salvar() { localStorage.setItem('listaCompras', JSON.stringify(itens)); }
 
-        // ==================== FUNÇÕES DE LISTAS ====================
-        function carregarListasDoUsuario() {
-            const listasSalvas = localStorage.getItem(`listas_${usuarioAtual}`);
-            if (listasSalvas) {
-                try { listas = JSON.parse(listasSalvas); } catch (e) { listas = ["default"]; }
-            } else {
-                listas = ["default"];
-            }
-            if (!listas.includes(listaAtual) || (listaAtual === "default" && listas.length > 0)) {
-                listaAtual = listas[0];
-            }
-        }
+  function adicionar() {
+    const nome = document.getElementById('produto').value.trim();
+    const valor = parseFloat(document.getElementById('valor').value);
+    if (!nome) { alert('Digite o nome do produto!'); return; }
+    if (isNaN(valor) || valor < 0) { alert('Digite um valor válido!'); return; }
 
-        function salvarListas() {
-            localStorage.setItem(`listas_${usuarioAtual}`, JSON.stringify(listas));
-        }
+    itens.push({ id: Date.now(), nome, valor });
+    document.getElementById('produto').value = '';
+    document.getElementById('valor').value = '';
+    document.getElementById('produto').focus();
 
-        function salvarListaAtual() {
-            if (!usuarioAtual) return;
-            try {
-                localStorage.setItem(`lista_${usuarioAtual}_${listaAtual}`, JSON.stringify({ itens: currentListItems,
-                    total: totalGeral }));
-            } catch (e) { console.error("Erro ao salvar lista:", e); }
-        }
+    salvar();
+    renderizar();
+    limparAnalise();
+  }
 
-        function carregarListaAtual() {
-            const dadosSalvos = localStorage.getItem(`lista_${usuarioAtual}_${listaAtual}`);
-            if (dadosSalvos) {
-                try {
-                    const dados = JSON.parse(dadosSalvos);
-                    currentListItems = dados.itens.map(it => ({
-                        ...it,
-                        preco: parseFloat(it.preco) || 0,
-                        quantidade: parseInt(it.quantidade) || 1,
-                        dataCriacao: it.dataCriacao || Date.now()
-                    }));
-                    totalGeral = dados.total || currentListItems.reduce((a, b) => a + (b.quantidade * b.preco), 0);
-                } catch (e) { currentListItems = [];
-                    totalGeral = 0; }
-            } else { currentListItems = [];
-                totalGeral = 0; }
-            separarLista();
-            renderizarLista();
-        }
+  function remover(id) {
+    itens = itens.filter(i => i.id !== id);
+    salvar();
+    renderizar();
+    limparAnalise();
+  }
 
-        function separarLista() {
-            const p = currentListItems.filter(i => !i.comprado);
-            const a = currentListItems.filter(i => i.comprado);
-            currentListItems = [...p, ...a];
-        }
+  function limparAnalise() {
+    analiseAtual = null;
+    const box = document.getElementById('analise-box');
+    box.classList.remove('ativa');
+    box.innerHTML = '';
+  }
 
-        function recalcularTotal() {
-            totalGeral = currentListItems.reduce((s, i) => s + (i.quantidade * i.preco), 0);
-        }
+  // ===== Renderização geral (tabela + total + botões) =====
+  function renderizar() {
+    renderizarTabelaComMercados();
 
-        function salvarEstadoCompleto() { salvarListaAtual(); }
+    const total = itens.reduce((soma, i) => soma + i.valor, 0);
+    document.getElementById('total').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
 
-        // ==================== RENDER GRADE DE LISTAS ====================
-        function renderizarGradeListas() {
-            if (!gradeListas) return;
-            gradeListas.innerHTML = "";
-            if (listas.length === 0) {
-                gradeListas.innerHTML = `
-                    <div class="lista-vazia-placeholder">
-                        <span>📭</span>
-                        <p style="font-size:1.1rem;">Você ainda não tem listas</p>
-                        <button class="btn-criar-lista" style="margin-top:16px;" onclick="mostrarModalNovaLista()">➕ Criar primeira lista</button>
-                    </div>
-                `;
-                return;
-            }
-            listas.forEach(nome => {
-                const chave = `lista_${usuarioAtual}_${nome}`;
-                let dadosLista = { itens: [], total: 0 };
-                try {
-                    const raw = localStorage.getItem(chave);
-                    if (raw) dadosLista = JSON.parse(raw);
-                } catch (e) {}
-                const qtdItens = dadosLista.itens ? dadosLista.itens.length : 0;
-                const total = dadosLista.total || 0;
-                const card = document.createElement("div");
-                card.className = "card-lista";
-                card.innerHTML = `
-                    <div class="lista-nome">
-                        <span>${nome === 'default' ? '📋' : '📁'}</span>
-                        ${nome === 'default' ? 'Principal' : nome}
-                    </div>
-                    <div class="lista-meta">
-                        <span>${qtdItens} itens</span>
-                        <span>R$ ${total.toFixed(2)}</span>
-                    </div>
-                    <div class="lista-itens-preview">
-                        <span>${dadosLista.itens && dadosLista.itens.length > 0 ? dadosLista.itens.slice(0,3).map(i=>i.nome).join(', ') : '⚪ vazia'}</span>
-                        <span class="badge-itens">${qtdItens}</span>
-                    </div>
-                    <button class="btn-excluir-lista" onclick="event.stopPropagation(); excluirListaPeloCard('${nome}')" title="Excluir lista">🗑️</button>
-                `;
-                card.addEventListener("click", () => {
-                    abrirDetalheLista(nome);
-                });
-                gradeListas.appendChild(card);
-            });
-        }
+    const habilitar = itens.length > 0;
+    document.getElementById('btn-pdf').disabled = !habilitar;
+    document.getElementById('btn-analisar').disabled = !habilitar;
+  }
 
-        function excluirListaPeloCard(nome) {
-            if (listas.length === 1) {
-                alert("Você não pode excluir a única lista. Crie outra primeiro.");
-                return;
-            }
-            if (!confirm(`Excluir a lista "${nome === 'default' ? 'Principal' : nome}" permanentemente?`)) return;
-            localStorage.removeItem(`lista_${usuarioAtual}_${nome}`);
-            const index = listas.indexOf(nome);
-            if (index !== -1) listas.splice(index, 1);
-            salvarListas();
-            if (listaAtual === nome) listaAtual = listas[0];
-            renderizarGradeListas();
-            if (telaDetalhe.classList.contains("ativa")) {
-                voltarParaListas();
-            }
-        }
+  // ===== Análise resumida (card abaixo da tabela) =====
+  function analisarPrecos() {
+    if (itens.length === 0) return;
 
-        // ==================== ABRIR DETALHE DA LISTA ====================
-        function abrirDetalheLista(nome) {
-            listaAtual = nome;
-            telaInicial.style.display = "none";
-            telaDetalhe.classList.add("ativa");
-            telaDetalhe.style.display = "block";
-            nomeListaDetalhe.textContent = nome === 'default' ? '📋 Principal' : `📁 ${nome}`;
-            carregarListaAtual();
-        }
+    const box = document.getElementById('analise-box');
+    let html = '<h3>📊 Resumo da análise (comparação com mercados)</h3>';
+    let totalAtual = 0;
+    let totalMelhorMercado = 0;
+    let encontrados = 0;
+    let semRef = 0;
+    const detalhes = [];
+    const vencedores = {}; // mercadoId -> qtd de vezes que foi o mais barato
 
-        function voltarParaListas() {
-            salvarListaAtual();
-            telaDetalhe.classList.remove("ativa");
-            telaDetalhe.style.display = "none";
-            telaInicial.style.display = "block";
-            renderizarGradeListas();
-        }
+    itens.forEach(item => {
+      totalAtual += item.valor;
+      const precosMercados = precosDoProdutoEmMercados(item.nome);
+      const valores = Object.values(precosMercados);
 
-        // ==================== CRUD LISTAS ====================
-        function mostrarModalNovaLista() {
-            document.getElementById("novaListaNome").value = "";
-            document.getElementById("modalNovaLista").style.display = "flex";
-        }
+      if (valores.length > 0) {
+        encontrados++;
+        const menor = Math.min(...valores);
+        totalMelhorMercado += menor;
 
-        function fecharModalNovaLista() {
-            document.getElementById("modalNovaLista").style.display = "none";
-        }
-
-        function criarNovaLista() {
-            const nome = document.getElementById("novaListaNome").value.trim();
-            if (!nome) { alert("Digite um nome para a lista."); return; }
-            if (listas.includes(nome)) { alert("Já existe uma lista com este nome."); return; }
-            if (telaDetalhe.classList.contains("ativa")) salvarListaAtual();
-            listas.push(nome);
-            salvarListas();
-            localStorage.setItem(`lista_${usuarioAtual}_${nome}`, JSON.stringify({ itens: [], total: 0 }));
-            fecharModalNovaLista();
-            if (telaDetalhe.classList.contains("ativa")) {
-                voltarParaListas();
-            } else {
-                renderizarGradeListas();
-            }
-        }
-
-        // ==================== ITENS DA LISTA ====================
-        function adicionarItem() {
-            const produto = document.getElementById("produto").value.trim();
-            let quantidade = parseInt(document.getElementById("quantidade").value);
-            let preco = parseFloat(document.getElementById("preco").value);
-            if (!produto) { alert("Digite o nome do produto."); return; }
-            if (isNaN(quantidade) || quantidade < 1) quantidade = 1;
-            if (isNaN(preco) || preco < 0) preco = 0;
-            const novoId = Date.now() + "-" + Math.random().toString(36).substr(2, 6);
-            currentListItems.push({ id: novoId, nome: produto, quantidade, preco, comprado: false, dataCriacao: Date
-                    .now() });
-            recalcularTotal();
-            salvarEstadoCompleto();
-            separarLista();
-            renderizarLista();
-            document.getElementById("produto").value = "";
-            document.getElementById("quantidade").value = "1";
-            document.getElementById("preco").value = "";
-        }
-
-        function renderizarLista() {
-            if (!listaContainer) return;
-            separarLista();
-            listaContainer.innerHTML = "";
-            if (currentListItems.length === 0) {
-                listaContainer.innerHTML =
-                    '<div style="text-align:center; padding: 30px; color: var(--text-muted);">✨ Nenhum item adicionado ✨</div>';
-                atualizarTotalUI();
-                return;
-            }
-            const pcIndex = currentListItems.findIndex(i => i.comprado);
-            const hasComp = pcIndex !== -1;
-            for (let i = 0; i < currentListItems.length; i++) {
-                const item = currentListItems[i];
-                const sub = item.quantidade * item.preco;
-                const row = document.createElement("div");
-                row.className = "item-row";
-                if (item.comprado) {
-                    row.classList.add("comprado");
-                    row.draggable = false;
-                } else {
-                    row.draggable = true;
-                }
-                row.setAttribute('data-id', item.id);
-                row.addEventListener('dragstart', e => handleDragStart(e, item.id, item.comprado));
-                row.addEventListener('dragend', handleDragEnd);
-                row.addEventListener('dragover', e => handleDragOver(e, item.id, item.comprado));
-                row.addEventListener('drop', e => handleDrop(e, item.id, item.comprado));
-
-                // Double Tap detection (ao invés de long press)
-                row.addEventListener('click', e => handleDoubleTap(e, item.id, item.comprado, row));
-                row.addEventListener('touchstart', e => handleTouchStart(e, item.id, item.comprado, row), { passive: true });
-
-                // Double tap hint indicator
-                const hint = document.createElement('span');
-                hint.className = 'double-tap-hint';
-                hint.textContent = '👆';
-                row.appendChild(hint);
-
-                if (item.comprado && i === pcIndex && hasComp && pcIndex > 0) {
-                    const sep = document.createElement("div");
-                    sep.style.cssText =
-                        "grid-column: 1/-1; text-align: center; padding: 8px; margin: 8px 0 4px 0; background: var(--bg-elevated); border-radius: 20px; font-size: 0.8rem; color: #4f46e5; font-weight: 600;";
-                    sep.innerText = "✓ ITENS ADQUIRIDOS ✓";
-                    listaContainer.appendChild(sep);
-                }
-                row.innerHTML =
-                    `<div class="produto-nome">${escapeHtml(item.nome)}</div><span>${item.quantidade}</span><span>R$ ${item.preco.toFixed(2)}</span><span>R$ ${sub.toFixed(2)}</span><div class="acoes"><button class="btn-acao btn-check" onclick="event.stopPropagation(); toggleComprado('${item.id}')">${item.comprado ? '↩️' : '✔️'}</button><button class="btn-acao btn-del" onclick="event.stopPropagation(); removerItemComConfirmacao('${item.id}')">🗑️</button></div>`;
-                listaContainer.appendChild(row);
-            }
-            atualizarTotalUI();
-        }
-
-        // ==================== DOUBLE TAP DETECTION ====================
-        let touchStartTime = 0;
-        let touchStartItemId = null;
-        let touchStartRow = null;
-
-        function handleTouchStart(e, itemId, comprado, row) {
-            if (comprado) return;
-            touchStartTime = Date.now();
-            touchStartItemId = itemId;
-            touchStartRow = row;
-        }
-
-        function handleDoubleTap(e, itemId, comprado, row) {
-            if (comprado) return;
-            
-            // Para clique duplo com mouse
-            const now = Date.now();
-            const timeSinceLastTap = now - lastTapTime;
-            
-            if (timeSinceLastTap < DOUBLE_TAP_DELAY && doubleTapItemId === itemId) {
-                // Double tap detectado!
-                e.preventDefault();
-                e.stopPropagation();
-                doubleTapItemId = null;
-                lastTapTime = 0;
-                row.classList.remove('double-tap-ready');
-                abrirItemActionMenu(itemId);
-                return;
-            }
-            
-            doubleTapItemId = itemId;
-            lastTapTime = now;
-            row.classList.add('double-tap-ready');
-            
-            // Remove o destaque após um tempo
-            setTimeout(() => {
-                row.classList.remove('double-tap-ready');
-                if (doubleTapItemId === itemId) {
-                    doubleTapItemId = null;
-                }
-            }, DOUBLE_TAP_DELAY + 200);
-        }
-
-        // Detecta double tap em dispositivos touch
-        document.addEventListener('touchend', function(e) {
-            if (!touchStartItemId || !touchStartRow) return;
-            
-            const now = Date.now();
-            const timeSinceStart = now - touchStartTime;
-            
-            // Se foi um toque curto (não foi arrasto)
-            if (timeSinceStart < 300) {
-                const item = currentListItems.find(i => i.id === touchStartItemId);
-                if (item && !item.comprado) {
-                    const timeSinceLastTap = now - lastTapTime;
-                    
-                    if (timeSinceLastTap < DOUBLE_TAP_DELAY && doubleTapItemId === touchStartItemId) {
-                        // Double tap detectado!
-                        e.preventDefault();
-                        doubleTapItemId = null;
-                        lastTapTime = 0;
-                        touchStartRow.classList.remove('double-tap-ready');
-                        abrirItemActionMenu(touchStartItemId);
-                    } else {
-                        doubleTapItemId = touchStartItemId;
-                        lastTapTime = now;
-                        touchStartRow.classList.add('double-tap-ready');
-                        
-                        setTimeout(() => {
-                            if (touchStartRow) {
-                                touchStartRow.classList.remove('double-tap-ready');
-                            }
-                            if (doubleTapItemId === touchStartItemId) {
-                                doubleTapItemId = null;
-                            }
-                        }, DOUBLE_TAP_DELAY + 200);
-                    }
-                }
-            }
-            
-            touchStartItemId = null;
-            touchStartRow = null;
-            touchStartTime = 0;
-        }, { passive: true });
-
-        // ==================== ITEM ACTION MENU ====================
-        function abrirItemActionMenu(itemId) {
-            const item = currentListItems.find(i => i.id === itemId);
-            if (!item || item.comprado) {
-                if (item && item.comprado) alert("⚠️ Itens adquiridos não podem ser editados.");
-                return;
-            }
-            actionItemId = itemId;
-            document.getElementById('actionItemName').textContent = `"${item.nome}"`;
-            document.getElementById('itemActionMenu').classList.add('active');
-        }
-
-        function fecharItemActionMenu() {
-            document.getElementById('itemActionMenu').classList.remove('active');
-            actionItemId = null;
-        }
-
-        function actionEditarItem() {
-            if (actionItemId) {
-                const id = actionItemId;
-                fecharItemActionMenu();
-                abrirModalEdicao(id);
-            }
-        }
-
-        function actionAlternarComprado() {
-            if (actionItemId) {
-                const id = actionItemId;
-                fecharItemActionMenu();
-                toggleComprado(id);
-            }
-        }
-
-        function actionExcluirItem() {
-            if (actionItemId) {
-                const id = actionItemId;
-                fecharItemActionMenu();
-                removerItemComConfirmacao(id);
-            }
-        }
-
-        // Fechar menu com ESC
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') {
-                fecharItemActionMenu();
-            }
+        // descobre qual mercado tem o menor (se houver empate, conta para todos)
+        Object.keys(precosMercados).forEach(mId => {
+          if (precosMercados[mId] === menor) {
+            vencedores[mId] = (vencedores[mId] || 0) + 1;
+          }
         });
 
-        // Fechar menu clicando fora
-        document.getElementById('itemActionMenu').addEventListener('click', function(e) {
-            if (e.target === this) {
-                fecharItemActionMenu();
-            }
+        detalhes.push({
+          nome: item.nome, valor: item.valor,
+          menor, precosMercados,
+          ref: buscarReferencia(item.nome)
         });
-
-        // ==================== DRAG & SWIPE ====================
-        function handleDragStart(e, id, comprado) {
-            if (comprado) { e.preventDefault(); return false; }
-            draggedItemId = id;
-            e.target.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', id);
-            return true;
-        }
-
-        function handleDragEnd(e) {
-            e.target.classList.remove('dragging');
-            draggedItemId = null;
-            document.querySelectorAll('.item-row').forEach(r => r.classList.remove('drag-over'));
-        }
-
-        function handleDragOver(e, targetId, compradoTarget) {
-            e.preventDefault();
-            e.dataTransfer.dropEffect = 'move';
-            if (compradoTarget) return;
-            const tr = e.target.closest('.item-row');
-            if (tr) {
-                document.querySelectorAll('.item-row').forEach(r => r.classList.remove('drag-over'));
-                tr.classList.add('drag-over');
-            }
-        }
-
-        function handleDrop(e, targetId, compradoTarget) {
-            e.preventDefault();
-            document.querySelectorAll('.item-row').forEach(r => r.classList.remove('drag-over'));
-            if (!draggedItemId) return;
-            if (compradoTarget) { alert("⚠️ Não é possível mover itens para a área de adquiridos."); return; }
-            const di = currentListItems.findIndex(i => i.id === draggedItemId);
-            const ti = currentListItems.findIndex(i => i.id === targetId);
-            if (di === -1 || ti === -1) return;
-            if (currentListItems[di].comprado) { alert("⚠️ Itens adquiridos não podem ser movidos."); return; }
-            if (currentListItems[ti].comprado) { alert("⚠️ Não é possível mover itens para depois dos itens adquiridos."); return; }
-            const [m] = currentListItems.splice(di, 1);
-            const nt = di < ti ? ti - 1 : ti;
-            currentListItems.splice(nt, 0, m);
-            separarLista();
-            salvarEstadoCompleto();
-            renderizarLista();
-            draggedItemId = null;
-        }
-
-        function atualizarTotalUI() {
-            if (totalSpan) totalSpan.innerText = totalGeral.toFixed(2);
-        }
-
-        function toggleComprado(id) {
-            let item = currentListItems.find(i => i.id === id);
-            if (item) {
-                item.comprado = !item.comprado;
-                recalcularTotal();
-                salvarEstadoCompleto();
-                separarLista();
-                renderizarLista();
-            }
-        }
-
-        function removerItemComConfirmacao(id) {
-            let item = currentListItems.find(i => i.id === id);
-            if (item && confirm(`Remover "${item.nome}" permanentemente?`)) {
-                totalGeral -= (item.quantidade * item.preco);
-                currentListItems = currentListItems.filter(i => i.id !== id);
-                salvarEstadoCompleto();
-                separarLista();
-                renderizarLista();
-            }
-        }
-
-        // ==================== EDIÇÃO ====================
-        function abrirModalEdicao(itemId) {
-            const item = currentListItems.find(i => i.id === itemId);
-            if (!item || item.comprado) { if (item && item.comprado) alert("⚠️ Itens adquiridos não podem ser editados."); return; }
-            editandoItemId = itemId;
-            document.getElementById("editNome").value = item.nome;
-            document.getElementById("editQuantidade").value = item.quantidade;
-            document.getElementById("editPreco").value = item.preco;
-            document.getElementById("modalEdicao").style.display = "flex";
-        }
-
-        function fecharModalEdicao() {
-            document.getElementById("modalEdicao").style.display = "none";
-            editandoItemId = null;
-        }
-
-        function salvarEdicao() {
-            if (!editandoItemId) return;
-            const novoNome = document.getElementById("editNome").value.trim();
-            const novaQuantidade = parseInt(document.getElementById("editQuantidade").value);
-            const novoPreco = parseFloat(document.getElementById("editPreco").value);
-            if (!novoNome) { alert("Digite o nome do produto."); return; }
-            if (isNaN(novaQuantidade) || novaQuantidade < 1) { alert("Quantidade inválida."); return; }
-            if (isNaN(novoPreco) || novoPreco < 0) { alert("Preço inválido."); return; }
-            const item = currentListItems.find(i => i.id === editandoItemId);
-            if (item && !item.comprado) {
-                totalGeral -= (item.quantidade * item.preco);
-                item.nome = novoNome;
-                item.quantidade = novaQuantidade;
-                item.preco = novoPreco;
-                totalGeral += (novaQuantidade * novoPreco);
-                salvarEstadoCompleto();
-                separarLista();
-                renderizarLista();
-            }
-            fecharModalEdicao();
-        }
-
-        // ==================== UTILITÁRIOS ====================
-        function escapeHtml(str) {
-            if (!str) return "";
-            return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
-        }
-
-        // ==================== MENU E MODAIS ====================
-        function abrirModalMenu() { document.getElementById("modalMenu").style.display = "flex"; }
-
-        function fecharModalMenu() { document.getElementById("modalMenu").style.display = "none"; }
-
-        function toggleModoEscuro() {
-            document.body.classList.toggle('dark-theme');
-            const isDark = document.body.classList.contains('dark-theme');
-            localStorage.setItem('modo_escuro_lista', isDark ? 'true' : 'false');
-            const btn = document.getElementById('btnModoEscuro');
-            if (btn) btn.innerHTML = isDark ? '<span>☀️</span> Modo Claro' : '<span>🌙</span> Modo Escuro';
-        }
-
-        function carregarModoEscuro() {
-            if (localStorage.getItem('modo_escuro_lista') === 'true') {
-                document.body.classList.add('dark-theme');
-                const btn = document.getElementById('btnModoEscuro');
-                if (btn) btn.innerHTML = '<span>☀️</span> Modo Claro';
-            }
-        }
-
-        // ==================== EXPORT / IMPORT ====================
-        function exportarDados() {
-            const dados = { versao: '1.0', usuario: usuarioAtual, dataExportacao: new Date().toISOString(), listas: listas,
-                dadosListas: {} };
-            for (let lista of listas) {
-                const chave = `lista_${usuarioAtual}_${lista}`;
-                const dadosLista = localStorage.getItem(chave);
-                if (dadosLista) {
-                    dados.dadosListas[lista] = JSON.parse(dadosLista);
-                } else {
-                    dados.dadosListas[lista] = { itens: [], total: 0 };
-                }
-            }
-            return JSON.stringify(dados, null, 2);
-        }
-
-        function importarDados(json) {
-            try {
-                const dados = JSON.parse(json);
-                if (!dados.versao) throw new Error('Código não reconhecido.');
-                if (!dados.listas || !Array.isArray(dados.listas)) throw new Error('Listas inválidas.');
-                if (!dados.dadosListas || typeof dados.dadosListas !== 'object') throw new Error('Dados inválidos.');
-                const msg =
-                    `⚠️ Importar dados:\n\n📋 ${dados.listas.length} listas\n📦 ${Object.values(dados.dadosListas).reduce((sum, l) => sum + l.itens.length, 0)} itens\n\nIsso substituirá todos os dados atuais. Continuar?`;
-                if (!confirm(msg)) return false;
-                for (let i = 0; i < localStorage.length; i++) {
-                    const k = localStorage.key(i);
-                    if (k && (k.startsWith(`lista_${usuarioAtual}`) || k === `listas_${usuarioAtual}`)) {
-                        localStorage.removeItem(k);
-                    }
-                }
-                localStorage.setItem(`listas_${usuarioAtual}`, JSON.stringify(dados.listas));
-                for (let [lista, dadosLista] of Object.entries(dados.dadosListas)) {
-                    localStorage.setItem(`lista_${usuarioAtual}_${lista}`, JSON.stringify(dadosLista));
-                }
-                alert('✅ Dados importados com sucesso!');
-                listas = dados.listas;
-                listaAtual = listas[0];
-                if (telaDetalhe.classList.contains("ativa")) voltarParaListas();
-                renderizarGradeListas();
-                return true;
-            } catch (error) {
-                alert('❌ Erro ao importar:\n\n' + error.message);
-                return false;
-            }
-        }
-
-        function abrirModalExportarCodigo() {
-            const modal = document.getElementById('codeModal');
-            document.getElementById('codeModalTitle').textContent = '📤 Exportar Código';
-            document.getElementById('codeModalSub').textContent = '📋 Copie o código abaixo para fazer backup';
-            const textarea = document.getElementById('codeTextarea');
-            textarea.value = exportarDados();
-            textarea.readOnly = true;
-            textarea.style.height = 'auto';
-            textarea.style.height = Math.min(textarea.scrollHeight, 350) + 'px';
-            const actionBtn = document.getElementById('codeModalAction');
-            actionBtn.textContent = '📋 Copiar';
-            actionBtn.className = 'btn-primary';
-            actionBtn.onclick = () => {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(textarea.value).then(() => {
-                        alert('✅ Código copiado!');
-                        modal.style.display = 'none';
-                    }).catch(() => {
-                        textarea.select();
-                        document.execCommand('copy');
-                        alert('✅ Código copiado!');
-                        modal.style.display = 'none';
-                    });
-                } else {
-                    textarea.select();
-                    document.execCommand('copy');
-                    alert('✅ Código copiado!');
-                    modal.style.display = 'none';
-                }
-            };
-            document.getElementById('codeModalCancel').onclick = () => { modal.style.display = 'none'; };
-            modal.style.display = 'flex';
-        }
-
-        function abrirModalImportarCodigo() {
-            const modal = document.getElementById('codeModal');
-            document.getElementById('codeModalTitle').textContent = '📥 Importar Código';
-            document.getElementById('codeModalSub').textContent = '📝 Cole o código gerado pela exportação';
-            const textarea = document.getElementById('codeTextarea');
-            textarea.value = '';
-            textarea.readOnly = false;
-            textarea.placeholder = 'Cole aqui o código de backup...';
-            textarea.style.height = '200px';
-            const actionBtn = document.getElementById('codeModalAction');
-            actionBtn.textContent = '📥 Importar';
-            actionBtn.className = 'btn-primary';
-            actionBtn.onclick = () => {
-                const code = textarea.value.trim();
-                if (!code) { alert('❌ Por favor, cole o código!'); return; }
-                try { JSON.parse(code); } catch (e) {
-                    alert('❌ Código inválido!');
-                    return;
-                }
-                if (importarDados(code)) modal.style.display = 'none';
-            };
-            document.getElementById('codeModalCancel').onclick = () => { modal.style.display = 'none'; };
-            modal.style.display = 'flex';
-            setTimeout(() => textarea.focus(), 100);
-        }
-
-        // ==================== ALTERAR SENHA ====================
-        function abrirModalAlterarSenha() {
-            document.getElementById('oldPassword').value = '';
-            document.getElementById('newPassword').value = '';
-            document.getElementById('confirmNewPassword').value = '';
-            document.getElementById('changePwdError').innerText = '';
-            document.getElementById('changePasswordModal').style.display = 'flex';
-        }
-
-        function fecharModalAlterarSenha() {
-            document.getElementById('changePasswordModal').style.display = 'none';
-        }
-
-        function confirmarAlterarSenha() {
-            const oldPassword = document.getElementById('oldPassword').value;
-            const newPassword = document.getElementById('newPassword').value;
-            const confirmPassword = document.getElementById('confirmNewPassword').value;
-            if (!oldPassword || !newPassword || !confirmPassword) {
-                document.getElementById('changePwdError').innerText = "Preencha todos os campos!";
-                return;
-            }
-            if (!/^\d+$/.test(newPassword)) {
-                document.getElementById('changePwdError').innerText = "A nova senha deve conter apenas números!";
-                return;
-            }
-            let users = JSON.parse(localStorage.getItem("listaUsers") || "{}");
-            if (!users[usuarioAtual] || users[usuarioAtual].senha !== oldPassword) {
-                document.getElementById('changePwdError').innerText = "Senha atual incorreta!";
-                return;
-            }
-            if (newPassword !== confirmPassword) {
-                document.getElementById('changePwdError').innerText = "As novas senhas não coincidem!";
-                return;
-            }
-            try {
-                users[usuarioAtual].senha = newPassword;
-                localStorage.setItem("listaUsers", JSON.stringify(users));
-                if (localStorage.getItem("login_lembrado_usuario") === usuarioAtual) {
-                    localStorage.setItem("login_lembrado_senha", newPassword);
-                }
-                fecharModalAlterarSenha();
-                alert("✅ Senha alterada com sucesso!");
-            } catch (e) {
-                document.getElementById('changePwdError').innerText = e.message;
-            }
-        }
-
-        // ==================== EXCLUIR CONTA ====================
-        function abrirModalExcluirConta() {
-            document.getElementById('deleteAccountName').innerText = usuarioAtual;
-            document.getElementById('deleteConfirmPassword').value = '';
-            document.getElementById('deleteAccountModal').style.display = 'flex';
-        }
-
-        function fecharModalExcluirConta() {
-            document.getElementById('deleteAccountModal').style.display = 'none';
-        }
-
-        function confirmarExcluirConta() {
-            const password = document.getElementById('deleteConfirmPassword').value;
-            if (!password) { alert("Digite sua senha para confirmar."); return; }
-            if (excluirUsuario(usuarioAtual, password)) {
-                alert("✅ Conta excluída permanentemente!");
-                fecharModalExcluirConta();
-                limparLoginLembrado();
-                document.getElementById('mainApp').style.display = 'none';
-                document.getElementById('loginScreen').style.display = 'flex';
-                usuarioAtual = "";
-                document.getElementById('loginNome').value = "";
-                document.getElementById('loginSenha').value = "";
-            } else {
-                alert("❌ Senha incorreta! Conta NÃO excluída.");
-            }
-        }
-
-        // ==================== SAIR ====================
-        function sair() {
-            if (confirm("Deseja sair da sua conta?")) {
-                document.getElementById('mainApp').style.display = 'none';
-                document.getElementById('loginScreen').style.display = 'flex';
-                usuarioAtual = "";
-                currentListItems = [];
-                if (listaContainer) listaContainer.innerHTML = '';
-                if (totalSpan) totalSpan.innerText = '0.00';
-                carregarLoginLembrado();
-                document.getElementById("loginErrorMsg").innerText = "";
-                fecharModalMenu();
-            }
-        }
-
-        // ==================== LOGIN ====================
-        function mostrarDialogoSalvarLogin(usuario, senha) {
-            loginPendente = { usuario, senha };
-            document.getElementById("modalSalvarLogin").classList.add("active");
-        }
-
-        function confirmarSalvarLogin() {
-            if (loginPendente.usuario && loginPendente.senha) {
-                salvarLoginLembrado(loginPendente.usuario, loginPendente.senha);
-            }
-            loginPendente = { usuario: null, senha: null };
-            document.getElementById("modalSalvarLogin").classList.remove("active");
-        }
-
-        function cancelarSalvarLogin() {
-            limparLoginLembrado();
-            loginPendente = { usuario: null, senha: null };
-            document.getElementById("modalSalvarLogin").classList.remove("active");
-        }
-
-        function entrar() {
-            const usuario = document.getElementById("loginNome").value.trim();
-            const senha = document.getElementById("loginSenha").value;
-            if (!usuario || !senha) {
-                document.getElementById("loginErrorMsg").innerText = "Preencha todos os campos!";
-                return;
-            }
-            try {
-                if (!/^\d+$/.test(senha)) {
-                    document.getElementById("loginErrorMsg").innerText = "A senha deve conter apenas números!";
-                    return;
-                }
-                const result = loginUsuario(usuario, senha);
-                usuarioAtual = usuario;
-                document.getElementById("loginScreen").style.display = "none";
-                document.getElementById("mainApp").style.display = "block";
-                document.getElementById("nomeUsuario").innerText = usuarioAtual;
-                carregarListasDoUsuario();
-                renderizarGradeListas();
-                telaDetalhe.classList.remove("ativa");
-                telaDetalhe.style.display = "none";
-                telaInicial.style.display = "block";
-                document.getElementById("loginSenha").value = "";
-                const u = localStorage.getItem("login_lembrado_usuario");
-                const s = localStorage.getItem("login_lembrado_senha");
-                if (!u || u !== usuario || s !== senha) {
-                    mostrarDialogoSalvarLogin(usuario, senha);
-                }
-                document.getElementById("loginErrorMsg").innerText = "";
-            } catch (e) {
-                document.getElementById("loginErrorMsg").innerText = e.message;
-            }
-        }
-
-        function tentarLoginAutomatico() {
-            const usuarioSalvo = localStorage.getItem("login_lembrado_usuario");
-            const senhaSalva = localStorage.getItem("login_lembrado_senha");
-            if (usuarioSalvo && senhaSalva) {
-                try {
-                    const result = loginUsuario(usuarioSalvo, senhaSalva);
-                    usuarioAtual = usuarioSalvo;
-                    document.getElementById("loginScreen").style.display = "none";
-                    document.getElementById("mainApp").style.display = "block";
-                    document.getElementById("nomeUsuario").innerText = usuarioAtual;
-                    carregarListasDoUsuario();
-                    renderizarGradeListas();
-                    telaDetalhe.classList.remove("ativa");
-                    telaDetalhe.style.display = "none";
-                    telaInicial.style.display = "block";
-                    document.getElementById("loginSenha").value = "";
-                    return true;
-                } catch (e) {
-                    limparLoginLembrado();
-                    document.getElementById("loginNome").value = usuarioSalvo;
-                    document.getElementById("loginSenha").value = "";
-                    return false;
-                }
-            }
-            return false;
-        }
-
-        // ==================== EVENTOS ====================
-        document.addEventListener('DOMContentLoaded', function() {
-            carregarModoEscuro();
-            try {
-                const loginAutomatico = tentarLoginAutomatico();
-                if (!loginAutomatico) {
-                    carregarLoginLembrado();
-                    document.getElementById("loginScreen").style.display = "flex";
-                    document.getElementById("mainApp").style.display = "none";
-                } else {
-                    history.pushState({ page: 'main' }, '');
-                }
-            } catch (e) {
-                console.error("Erro no carregamento:", e);
-                document.getElementById("loginScreen").style.display = "flex";
-                document.getElementById("mainApp").style.display = "none";
-            }
+      } else {
+        semRef++;
+        totalMelhorMercado += item.valor; // sem mercado, conta o próprio valor
+        detalhes.push({
+          nome: item.nome, valor: item.valor,
+          menor: null, precosMercados: {},
+          ref: buscarReferencia(item.nome)
         });
+      }
+    });
 
-        document.getElementById("showRegLink")?.addEventListener("click", function(e) {
-            e.preventDefault();
-            document.getElementById("loginScreen").style.display = "none";
-            document.getElementById("regScreen").style.display = "flex";
-            document.getElementById("loginErrorMsg").innerText = "";
+    // Ranking de mercados mais baratos
+    let rankingHTML = '';
+    const ranking = Object.keys(vencedores)
+      .map(mId => {
+        const m = mercados.find(x => x.id == mId);
+        return { nome: m ? m.nome : '?', qtd: vencedores[mId] };
+      })
+      .sort((a, b) => b.qtd - a.qtd);
+
+    if (ranking.length > 0) {
+      rankingHTML = '<div style="margin-top:15px"><strong>🏆 Mercados mais baratos:</strong><br>';
+      ranking.forEach((r, i) => {
+        rankingHTML += `<span class="badge bom" style="margin:3px 4px 3px 0">${i + 1}º ${r.nome} — ${r.qtd} item(ns)</span>`;
+      });
+      rankingHTML += '</div>';
+    }
+
+    const economia = totalAtual - totalMelhorMercado;
+    let resumo = `
+      <div class="analise-resumo">
+        Total da sua lista: R$ ${totalAtual.toFixed(2).replace('.', ',')}<br>
+        Se você comprasse cada item no mercado mais barato: R$ ${totalMelhorMercado.toFixed(2).replace('.', ',')}<br>
+        ${economia > 0
+          ? `💰 Você poderia economizar R$ ${economia.toFixed(2).replace('.', ',')} comprando nos mercados mais baratos.`
+          : '✅ Sua lista já está no melhor preço possível (ou sem referências).'}
+        ${semRef > 0 ? `<br><small>${semRef} item(ns) sem preço cadastrado em mercados.</small>` : ''}
+      </div>`;
+
+    html += resumo + rankingHTML;
+    box.innerHTML = html;
+    box.classList.add('ativa');
+
+    analiseAtual = {
+      detalhes, totalAtual, totalMelhorMercado, economia, encontrados, semRef
+    };
+  }
+
+  document.getElementById('valor').addEventListener('keypress', e => {
+    if (e.key === 'Enter') adicionar();
+  });
+  document.getElementById('produto').addEventListener('keypress', e => {
+    if (e.key === 'Enter') document.getElementById('valor').focus();
+  });
+
+  // ===== PDF com tabela completa (inclui colunas de mercados) =====
+  async function gerarPDF() {
+    if (itens.length === 0) return;
+
+    const total = itens.reduce((s, i) => s + i.valor, 0);
+    const dataAtual = new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+
+    const relatorio = document.getElementById('relatorio-pdf');
+
+    // Cabeçalho da tabela do PDF (mesma lógica da tela)
+    let thPDF = '<tr><th style="width:30px">#</th><th>Produto</th>' +
+                '<th style="text-align:right">Seu valor</th>';
+    mercados.forEach(m => {
+      thPDF += `<th style="text-align:right;background:#16a085">${m.nome}</th>`;
+    });
+    thPDF += '<th>Status</th></tr>';
+
+    // Linhas
+    let linhas = '';
+    itens.forEach((item, i) => {
+      const precosMercados = precosDoProdutoEmMercados(item.nome);
+      const valores = Object.values(precosMercados);
+      const menor = valores.length > 0 ? Math.min(...valores) : null;
+      const ref = buscarReferencia(item.nome);
+
+      let statusLabel = 'Sem referência';
+      if (ref) {
+        if (item.valor > ref.max) statusLabel = '⚠️ Acima do máx';
+        else if (item.valor < ref.min) statusLabel = '✅ Abaixo do mín';
+        else if (item.valor <= ref.medio) statusLabel = '👍 Bom preço';
+        else statusLabel = '⚡ Na média';
+      }
+
+      let linha = `<tr><td>${i + 1}</td><td>${item.nome}</td>
+        <td style="text-align:right">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
+
+      mercados.forEach(m => {
+        const preco = precosMercados[m.id];
+        if (preco === undefined) {
+          linha += `<td style="text-align:right;color:#bbb">—</td>`;
+        } else {
+          const ehMenor = menor !== null && preco === menor;
+          linha += `<td class="${ehMenor ? 'mais-barato-cell' : ''}"
+                        style="text-align:right">R$ ${preco.toFixed(2).replace('.', ',')}${ehMenor ? ' 🏆' : ''}</td>`;
+        }
+      });
+
+      linha += `<td>${statusLabel}</td></tr>`;
+      linhas += linha;
+    });
+
+    // Seção de resumo (se análise foi feita)
+    let resumoHTML = '';
+    if (analiseAtual) {
+      const ranking = {};
+      analiseAtual.detalhes.forEach(d => {
+        if (d.menor === null) return;
+        Object.keys(d.precosMercados).forEach(mId => {
+          if (d.precosMercados[mId] === d.menor) {
+            ranking[mId] = (ranking[mId] || 0) + 1;
+          }
         });
+      });
+      const rankingArr = Object.keys(ranking)
+        .map(mId => {
+          const m = mercados.find(x => x.id == mId);
+          return { nome: m ? m.nome : '?', qtd: ranking[mId] };
+        })
+        .sort((a, b) => b.qtd - a.qtd);
 
-        document.getElementById("showLoginLink")?.addEventListener("click", function(e) {
-            e.preventDefault();
-            document.getElementById("regScreen").style.display = "none";
-            document.getElementById("loginScreen").style.display = "flex";
-            document.getElementById("regErrorMsg").innerText = "";
-        });
+      let rankHTML = '';
+      rankingArr.forEach((r, i) => {
+        rankHTML += `<p style="margin:3px 0">${i + 1}º ${r.nome} — mais barato em ${r.qtd} item(ns)</p>`;
+      });
 
-        document.getElementById("loginBtn")?.addEventListener("click", entrar);
-        document.getElementById("loginSenha")?.addEventListener("keypress", function(e) { if (e.key === "Enter") entrar(); });
-        document.getElementById("loginNome")?.addEventListener("keypress", function(e) { if (e.key === "Enter") document
-                .getElementById("loginSenha").focus(); });
+      const economia = analiseAtual.economia;
+      resumoHTML = `
+        <div style="margin-top:25px;padding:15px;border:2px solid #f39c12;border-radius:8px;background:#fffdf5">
+          <h3 style="color:#d68910;margin-bottom:10px">📊 Resumo da análise</h3>
+          <p style="margin:4px 0"><strong>Total da sua lista:</strong> R$ ${analiseAtual.totalAtual.toFixed(2).replace('.', ',')}</p>
+          <p style="margin:4px 0"><strong>Comprando nos mais baratos:</strong> R$ ${analiseAtual.totalMelhorMercado.toFixed(2).replace('.', ',')}</p>
+          <p style="margin:4px 0;color:${economia > 0 ? '#1e8449' : '#666'}">
+            ${economia > 0
+              ? `💰 Economia possível: R$ ${economia.toFixed(2).replace('.', ',')}`
+              : '✅ Você já está no melhor preço possível'}
+          </p>
+          ${rankHTML ? `<div style="margin-top:10px"><strong>🏆 Ranking de mercados:</strong>${rankHTML}</div>` : ''}
+        </div>`;
+    }
 
-        document.getElementById("registerBtn")?.addEventListener("click", function() {
-            const nome = document.getElementById("regNome").value.trim();
-            const senha = document.getElementById("regSenha").value;
-            const confirm = document.getElementById("regConfirm").value;
-            if (!nome || !senha || !confirm) {
-                document.getElementById("regErrorMsg").innerText = "Preencha todos os campos!";
-                return;
-            }
-            if (!/^\d+$/.test(senha)) {
-                document.getElementById("regErrorMsg").innerText = "A senha deve conter apenas números!";
-                return;
-            }
-            if (senha !== confirm) {
-                document.getElementById("regErrorMsg").innerText = "As senhas não coincidem!";
-                return;
-            }
-            try {
-                registrarUsuario(nome, senha);
-                alert("Conta criada com sucesso!");
-                document.getElementById("regScreen").style.display = "none";
-                document.getElementById("loginScreen").style.display = "flex";
-                document.getElementById("regNome").value = "";
-                document.getElementById("regSenha").value = "";
-                document.getElementById("regConfirm").value = "";
-                document.getElementById("regErrorMsg").innerText = "";
-                document.getElementById("loginNome").value = nome;
-                document.getElementById("loginSenha").value = "";
-            } catch (e) {
-                document.getElementById("regErrorMsg").innerText = e.message;
-            }
-        });
+    relatorio.innerHTML = `
+      <h2>🛒 Lista de Compras</h2>
+      <p class="data">Gerado em ${dataAtual}</p>
+      <table>
+        <thead>${thPDF}</thead>
+        <tbody>${linhas}</tbody>
+      </table>
+      <p class="total-final">Total: R$ ${total.toFixed(2).replace('.', ',')}</p>
+      ${resumoHTML}
+      <p style="text-align:center;color:#999;font-size:0.8rem;margin-top:30px">
+        ${itens.length} item(ns) na lista • ${mercados.length} mercado(s) cadastrado(s)
+      </p>
+    `;
 
-        document.getElementById("menuBtn")?.addEventListener("click", abrirModalMenu);
-        document.getElementById("confirmDeleteAccountBtn")?.addEventListener("click", confirmarExcluirConta);
-        document.getElementById("cancelDeleteAccountBtn")?.addEventListener("click", fecharModalExcluirConta);
-        document.getElementById("confirmChangePasswordBtn")?.addEventListener("click", confirmarAlterarSenha);
-        document.getElementById("cancelChangePasswordBtn")?.addEventListener("click", fecharModalAlterarSenha);
-        document.getElementById("codeModal")?.addEventListener("click", function(e) { if (e.target === this) this.style
-                .display = 'none'; });
+    const canvas = await html2canvas(relatorio, {
+      scale: 2,
+      backgroundColor: '#ffffff'
+    });
 
-        // ==================== BOTÃO VOLTAR (BACK) DO CELULAR ====================
-        window.addEventListener('popstate', function(event) {
-            if (telaDetalhe.classList.contains('ativa')) {
-                voltarParaListas();
-                event.preventDefault();
-            }
-        });
-    </script>
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const larguraPagina = pdf.internal.pageSize.getWidth();
+    const alturaPagina = pdf.internal.pageSize.getHeight();
+    const imgLargura = larguraPagina - 20;
+    const imgAltura = (canvas.height * imgLargura) / canvas.width;
+    const imgData = canvas.toDataURL('image/png');
+
+    let alturaRestante = imgAltura;
+    if (imgAltura <= alturaPagina - 20) {
+      pdf.addImage(imgData, 'PNG', 10, 10, imgLargura, imgAltura);
+    } else {
+      let posicaoYCanva = 0;
+      const alturaPorPagina = alturaPagina - 20;
+      while (alturaRestante > 0) {
+        const alturaAtual = Math.min(alturaPorPagina, alturaRestante);
+        const canvasTemp = document.createElement('canvas');
+        const proporcao = canvas.width / imgLargura;
+        canvasTemp.width = canvas.width;
+        canvasTemp.height = alturaAtual * proporcao;
+        const ctx = canvasTemp.getContext('2d');
+        ctx.drawImage(canvas, 0, posicaoYCanva * proporcao,
+          canvas.width, canvasTemp.height, 0, 0,
+          canvasTemp.width, canvasTemp.height);
+
+        pdf.addImage(canvasTemp.toDataURL('image/png'), 'PNG',
+          10, 10, imgLargura, alturaAtual);
+
+        alturaRestante -= alturaAtual;
+        posicaoYCanva += alturaAtual;
+        if (alturaRestante > 0) pdf.addPage();
+      }
+    }
+
+    pdf.save(`lista-compras-${new Date().toISOString().slice(0,10)}.pdf`);
+  }
+
+  carregar();
+  carregarMercados();
+  renderizar();
+</script>
 </body>
 </html>
