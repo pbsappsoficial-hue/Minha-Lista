@@ -18,7 +18,7 @@
   .app {
     background: #fff;
     width: 100%;
-    max-width: 980px;
+    max-width: 1000px;
     border-radius: 16px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.3);
     padding: 30px;
@@ -27,9 +27,51 @@
   h1 {
     color: #764ba2;
     text-align: center;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
     font-size: 1.8rem;
   }
+
+  /* ===== ABAS ===== */
+  .abas {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid #eee;
+  }
+  .aba {
+    flex: 1;
+    padding: 12px 10px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #999;
+    cursor: pointer;
+    transition: color 0.2s, border 0.2s;
+    margin-bottom: -2px;
+  }
+  .aba:hover { color: #764ba2; }
+  .aba.ativa {
+    color: #764ba2;
+    border-bottom-color: #764ba2;
+  }
+  .aba .contador {
+    display: inline-block;
+    background: #764ba2;
+    color: #fff;
+    font-size: 0.72rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+    margin-left: 4px;
+    vertical-align: middle;
+  }
+  .aba.ativa .contador { background: #764ba2; }
+
+  .painel { display: none; }
+  .painel.ativo { display: block; }
+
+  /* ===== FORMULÁRIOS ===== */
   .form {
     display: flex;
     gap: 10px;
@@ -63,7 +105,7 @@
   .form button:hover { background: #5a3680; }
   .form button:active { transform: scale(0.97); }
 
-  /* ===== Tabela principal com colunas de mercados ===== */
+  /* ===== TABELA ===== */
   .tabela-wrap { overflow-x: auto; margin-bottom: 20px; }
   table {
     width: 100%;
@@ -88,6 +130,18 @@
   td.valor { text-align: right; white-space: nowrap; }
   td.mercado-valor { text-align: right; white-space: nowrap; font-size: 0.95rem; }
   td.acoes { text-align: center; width: 50px; }
+  td.check { text-align: center; width: 44px; }
+
+  /* Checkbox de comprado */
+  .chk {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: #1e8449;
+  }
+  tr.comprado td { opacity: 0.55; }
+  tr.comprado td:first-child { text-decoration: line-through; }
+  tr.comprado td.valor { text-decoration: line-through; }
 
   .btn-remover {
     background: #ff4757;
@@ -109,28 +163,19 @@
     font-style: italic;
   }
 
-  /* Destaque do mercado mais barato */
   .mais-barato {
     background: #d4f7e4;
     color: #1e8449;
     font-weight: bold;
     border-radius: 8px;
-    position: relative;
   }
   .mais-barato::after {
     content: '🏆';
     font-size: 0.85rem;
     margin-left: 5px;
   }
-  .sem-preco {
-    color: #bbb;
-    font-style: italic;
-    font-size: 0.85rem;
-  }
-  .seu-preco {
-    color: #4a5bd8;
-    font-weight: bold;
-  }
+  .sem-preco { color: #bbb; font-style: italic; font-size: 0.85rem; }
+  .seu-preco { color: #4a5bd8; font-weight: bold; }
   .seu-preco.caro { color: #d63031; }
   .seu-preco.bom  { color: #1e8449; }
   .seu-preco.ok   { color: #b9770e; }
@@ -147,6 +192,7 @@
   .badge.bom  { background: #e0ffe6; color: #1e8449; }
   .badge.ok   { background: #fff4d6; color: #b9770e; }
 
+  /* ===== TOTAIS ===== */
   .total-box {
     display: flex;
     justify-content: space-between;
@@ -160,6 +206,51 @@
     margin-bottom: 20px;
   }
 
+  /* ===== PAINEL INFERIOR ORGANIZADO ===== */
+  .painel-inferior {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .card-total {
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .card-total .titulo {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    opacity: 0.9;
+  }
+  .card-total .valor {
+    font-size: 1.35rem;
+    font-weight: bold;
+  }
+  .card-total .qtd {
+    font-size: 0.78rem;
+    margin-top: 4px;
+    opacity: 0.85;
+  }
+  .card-comprado {
+    background: #e0ffe6;
+    color: #1e8449;
+    border: 2px solid #a8e6b8;
+  }
+  .card-falta {
+    background: #fff4d6;
+    color: #b9770e;
+    border: 2px solid #f5d78a;
+  }
+  .card-total-geral {
+    background: #eef2ff;
+    color: #4a5bd8;
+    border: 2px solid #c3ccff;
+  }
+
+  /* ===== BOTÕES ===== */
   .btn-pdf {
     width: 100%;
     padding: 15px;
@@ -214,36 +305,7 @@
     color: #764ba2;
   }
 
-  /* ===== Mercados ===== */
-  .btn-mercados {
-    width: 100%;
-    padding: 15px;
-    background: #16a085;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
-    margin-bottom: 12px;
-  }
-  .btn-mercados:hover { background: #117a65; }
-
-  .mercados-painel {
-    display: none;
-    margin-bottom: 20px;
-    border: 2px solid #16a085;
-    border-radius: 12px;
-    padding: 20px;
-    background: #f4fbf9;
-  }
-  .mercados-painel.ativa { display: block; }
-  .mercados-painel h3 {
-    color: #117a65;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-  }
+  /* ===== MERCADOS ===== */
   .mercado-form {
     display: flex;
     gap: 10px;
@@ -258,10 +320,7 @@
     border-radius: 8px;
     font-size: 0.95rem;
   }
-  .mercado-form input:focus {
-    outline: none;
-    border-color: #16a085;
-  }
+  .mercado-form input:focus { outline: none; border-color: #16a085; }
   .mercado-form button {
     padding: 10px 20px;
     background: #16a085;
@@ -323,17 +382,8 @@
     padding: 40px;
     font-family: Arial, sans-serif;
   }
-  #relatorio-pdf h2 {
-    color: #764ba2;
-    text-align: center;
-    margin-bottom: 10px;
-  }
-  #relatorio-pdf .data {
-    text-align: center;
-    color: #666;
-    margin-bottom: 25px;
-    font-size: 0.9rem;
-  }
+  #relatorio-pdf h2 { color: #764ba2; text-align: center; margin-bottom: 10px; }
+  #relatorio-pdf .data { text-align: center; color: #666; margin-bottom: 25px; font-size: 0.9rem; }
   #relatorio-pdf table { width: 100%; border-collapse: collapse; }
   #relatorio-pdf th, #relatorio-pdf td {
     padding: 9px 8px;
@@ -341,10 +391,7 @@
     text-align: left;
     font-size: 0.9rem;
   }
-  #relatorio-pdf th {
-    background: #764ba2;
-    color: #fff;
-  }
+  #relatorio-pdf th { background: #764ba2; color: #fff; }
   #relatorio-pdf .total-final {
     margin-top: 20px;
     text-align: right;
@@ -358,37 +405,71 @@
     font-weight: bold;
     text-align: right;
   }
+
+  @media (max-width: 640px) {
+    .painel-inferior { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <h1>🛒 Lista de Compras</h1>
 
-  <div class="form">
-    <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
-    <input type="number" id="valor" placeholder="Valor (R$)" step="0.01" min="0">
-    <button onclick="adicionar()">Adicionar</button>
+  <!-- ===== ABAS ===== -->
+  <div class="abas">
+    <button class="aba ativa" onclick="trocarAba('lista', this)">
+      🛒 Lista <span class="contador" id="contador-itens">0</span>
+    </button>
+    <button class="aba" onclick="trocarAba('mercados', this)">
+      🏪 Mercados <span class="contador" id="contador-mercados">0</span>
+    </button>
+    <button class="aba" onclick="trocarAba('resumo', this)">
+      📊 Resumo
+    </button>
   </div>
 
-  <!-- Tabela dinâmica: colunas são geradas conforme mercados cadastrados -->
-  <div class="tabela-wrap">
-    <table id="tabela">
-      <thead id="cabecalho-tabela"></thead>
-      <tbody id="corpo-tabela"></tbody>
-    </table>
+  <!-- ===== ABA LISTA ===== -->
+  <div class="painel ativo" id="painel-lista">
+    <div class="form">
+      <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
+      <input type="number" id="valor" placeholder="Valor (R$)" step="0.01" min="0">
+      <button onclick="adicionar()">Adicionar</button>
+    </div>
+
+    <div class="tabela-wrap">
+      <table id="tabela">
+        <thead id="cabecalho-tabela"></thead>
+        <tbody id="corpo-tabela"></tbody>
+      </table>
+    </div>
+
+    <!-- Painel inferior organizado -->
+    <div class="painel-inferior">
+      <div class="card-total card-comprado">
+        <div class="titulo">✅ Já comprado</div>
+        <div class="valor" id="valor-comprado">R$ 0,00</div>
+        <div class="qtd" id="qtd-comprado">0 item(ns)</div>
+      </div>
+      <div class="card-total card-falta">
+        <div class="titulo">🕒 Falta comprar</div>
+        <div class="valor" id="valor-falta">R$ 0,00</div>
+        <div class="qtd" id="qtd-falta">0 item(ns)</div>
+      </div>
+      <div class="card-total card-total-geral">
+        <div class="titulo">💰 Total geral</div>
+        <div class="valor" id="total-geral">R$ 0,00</div>
+        <div class="qtd" id="qtd-total">0 item(ns)</div>
+      </div>
+    </div>
+
+    <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
+      📄 Gerar Lista em PDF
+    </button>
   </div>
 
-  <div class="total-box">
-    <span>Total:</span>
-    <span id="total">R$ 0,00</span>
-  </div>
-
-  <button class="btn-mercados" onclick="toggleMercados()">
-    🏪 Gerenciar mercados e preços de referência
-  </button>
-
-  <div class="mercados-painel" id="mercados-painel">
-    <h3>🏪 Mercados cadastrados</h3>
+  <!-- ===== ABA MERCADOS ===== -->
+  <div class="painel" id="painel-mercados">
+    <h3 style="color:#117a65;margin-bottom:15px">🏪 Mercados e preços de referência</h3>
     <div class="mercado-form">
       <input type="text" id="nome-mercado" placeholder="Nome do mercado (ex: Atacadão)" autocomplete="off">
       <button onclick="adicionarMercado()">Cadastrar mercado</button>
@@ -396,23 +477,24 @@
     <div class="mercado-lista" id="mercado-lista"></div>
   </div>
 
-  <button class="btn-analisar" id="btn-analisar" onclick="analisarPrecos()" disabled>
-    🔍 Recalcular análise de preços
-  </button>
-
-  <div class="analise-box" id="analise-box"></div>
-
-  <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
-    📄 Gerar Lista em PDF
-  </button>
+  <!-- ===== ABA RESUMO ===== -->
+  <div class="painel" id="painel-resumo">
+    <button class="btn-analisar" id="btn-analisar" onclick="analisarPrecos()" disabled>
+      🔍 Recalcular análise de preços
+    </button>
+    <div class="analise-box" id="analise-box"></div>
+    <div id="resumo-vazio" class="vazio">
+      Adicione itens à lista e cadastre mercados para ver a análise aqui.
+    </div>
+  </div>
 </div>
 
 <div id="relatorio-pdf"></div>
 
 <script>
-  let itens = [];
+  let itens = [];       // { id, nome, valor, comprado }
   let analiseAtual = null;
-  let mercados = [];
+  let mercados = [];    // { id, nome, precos: { produtoNormalizado: valor } }
 
   const BASE_PRECOS = {
     'arroz':       { min: 18.00, medio: 24.00, max: 30.00 },
@@ -457,15 +539,20 @@
       .trim();
   }
 
+  // ===== ABAS =====
+  function trocarAba(nome, btn) {
+    document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
+    btn.classList.add('ativa');
+    document.querySelectorAll('.painel').forEach(p => p.classList.remove('ativo'));
+    document.getElementById('painel-' + nome).classList.add('ativo');
+  }
+
+  // ===== MERCADOS =====
   function salvarMercados() { localStorage.setItem('mercadosRef', JSON.stringify(mercados)); }
   function carregarMercados() {
     const salvo = localStorage.getItem('mercadosRef');
     if (salvo) { try { mercados = JSON.parse(salvo); } catch(e) { mercados = []; } }
     renderizarMercados();
-  }
-
-  function toggleMercados() {
-    document.getElementById('mercados-painel').classList.toggle('ativa');
   }
 
   function adicionarMercado() {
@@ -527,6 +614,8 @@
     const lista = document.getElementById('mercado-lista');
     lista.innerHTML = '';
 
+    document.getElementById('contador-mercados').textContent = mercados.length;
+
     if (mercados.length === 0) {
       lista.innerHTML = '<p class="vazio">Nenhum mercado cadastrado. Cadastre um mercado e adicione os preços dos produtos para usar como referência na análise.</p>';
       return;
@@ -566,11 +655,10 @@
     });
   }
 
-  // Busca os preços de um produto em todos os mercados cadastrados
+  // ===== PREÇOS =====
   function precosDoProdutoEmMercados(nome) {
     const norm = normalizar(nome);
-    const resultado = {}; // { mercadoId: valor }
-
+    const resultado = {};
     mercados.forEach(m => {
       if (m.precos[norm] !== undefined) {
         resultado[m.id] = m.precos[norm];
@@ -586,18 +674,17 @@
     return resultado;
   }
 
-  // Busca referência combinando mercados + base fixa
   function buscarReferencia(nome) {
     const precosMercados = precosDoProdutoEmMercados(nome);
     const valores = Object.values(precosMercados);
-
     if (valores.length > 0) {
-      const min = Math.min(...valores);
-      const max = Math.max(...valores);
-      const medio = valores.reduce((s, v) => s + v, 0) / valores.length;
-      return { min, medio, max, origem: 'mercados', qtdMercados: valores.length, precosMercados };
+      return {
+        min: Math.min(...valores),
+        max: Math.max(...valores),
+        medio: valores.reduce((s, v) => s + v, 0) / valores.length,
+        origem: 'mercados', qtdMercados: valores.length, precosMercados
+      };
     }
-
     const norm = normalizar(nome);
     if (BASE_PRECOS[norm]) return { ...BASE_PRECOS[norm], origem: 'base', precosMercados: {} };
     for (const chave in BASE_PRECOS) {
@@ -608,91 +695,16 @@
     return null;
   }
 
-  // ===== NOVO: tabela com colunas de mercados + destaque do mais barato =====
-  function renderizarTabelaComMercados() {
-    const thead = document.getElementById('cabecalho-tabela');
-    const tbody = document.getElementById('corpo-tabela');
-
-    // Cabeçalho: Produto | Seu valor | (colunas de cada mercado) | Status | Ações
-    let thHTML = '<tr>';
-    thHTML += '<th>Produto</th>';
-    thHTML += '<th style="text-align:right">Seu valor</th>';
-    mercados.forEach(m => {
-      thHTML += `<th class="mercado-col" style="text-align:right">${m.nome}</th>`;
-    });
-    thHTML += '<th style="text-align:center">Status</th>';
-    thHTML += '<th></th>';
-    thHTML += '</tr>';
-    thead.innerHTML = thHTML;
-
-    tbody.innerHTML = '';
-
-    if (itens.length === 0) {
-      const colspan = 4 + mercados.length;
-      tbody.innerHTML = `<tr><td colspan="${colspan}" class="vazio">Nenhum item adicionado ainda.</td></tr>`;
-      return;
-    }
-
-    itens.forEach(item => {
-      const precosMercados = precosDoProdutoEmMercados(item.nome);
-      const valores = Object.values(precosMercados);
-      const menor = valores.length > 0 ? Math.min(...valores) : null;
-
-      // Referência combinada (mercados + base fixa)
-      const ref = buscarReferencia(item.nome);
-
-      // Status do "seu valor"
-      let statusClasse = 'ok';
-      let statusLabel = '⚡ Na média';
-      let seuPrecoClasse = '';
-      if (ref) {
-        if (item.valor > ref.max) {
-          statusClasse = 'caro'; statusLabel = '⚠️ Acima do máx'; seuPrecoClasse = 'caro';
-        } else if (item.valor < ref.min) {
-          statusClasse = 'bom'; statusLabel = '✅ Abaixo do mín'; seuPrecoClasse = 'bom';
-        } else if (item.valor <= ref.medio) {
-          statusClasse = 'bom'; statusLabel = '👍 Bom preço'; seuPrecoClasse = 'bom';
-        } else {
-          statusClasse = 'ok'; statusLabel = '⚡ Na média'; seuPrecoClasse = 'ok';
-        }
-      } else {
-        statusClasse = 'ok'; statusLabel = 'Sem referência';
-      }
-
-      const tr = document.createElement('tr');
-
-      // Célula produto
-      let cells = `<td>${item.nome}</td>`;
-
-      // Célula "seu valor"
-      cells += `<td class="valor seu-preco ${seuPrecoClasse}">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
-
-      // Células de cada mercado
-      mercados.forEach(m => {
-        const precoMercado = precosMercados[m.id];
-        if (precoMercado === undefined) {
-          cells += `<td class="mercado-valor"><span class="sem-preco">—</span></td>`;
-        } else {
-          const ehMaisBarato = menor !== null && precoMercado === menor;
-          const classe = ehMaisBarato ? 'mercado-valor mais-barato' : 'mercado-valor';
-          cells += `<td class="${classe}" style="text-align:right">R$ ${precoMercado.toFixed(2).replace('.', ',')}</td>`;
-        }
-      });
-
-      // Status
-      cells += `<td style="text-align:center"><span class="badge ${statusClasse}">${statusLabel}</span></td>`;
-
-      // Ações
-      cells += `<td class="acoes"><button class="btn-remover" onclick="remover(${item.id})">✕</button></td>`;
-
-      tr.innerHTML = cells;
-      tbody.appendChild(tr);
-    });
-  }
-
+  // ===== LISTA =====
   function carregar() {
     const salvo = localStorage.getItem('listaCompras');
-    if (salvo) { itens = JSON.parse(salvo); renderizar(); }
+    if (salvo) {
+      try {
+        itens = JSON.parse(salvo);
+        // garante campo comprado
+        itens = itens.map(i => ({ ...i, comprado: !!i.comprado }));
+      } catch(e) { itens = []; }
+    }
   }
   function salvar() { localStorage.setItem('listaCompras', JSON.stringify(itens)); }
 
@@ -702,7 +714,7 @@
     if (!nome) { alert('Digite o nome do produto!'); return; }
     if (isNaN(valor) || valor < 0) { alert('Digite um valor válido!'); return; }
 
-    itens.push({ id: Date.now(), nome, valor });
+    itens.push({ id: Date.now(), nome, valor, comprado: false });
     document.getElementById('produto').value = '';
     document.getElementById('valor').value = '';
     document.getElementById('produto').focus();
@@ -719,26 +731,131 @@
     limparAnalise();
   }
 
+  function toggleComprado(id, checked) {
+    const item = itens.find(i => i.id === id);
+    if (!item) return;
+    item.comprado = checked;
+    salvar();
+    renderizar();
+  }
+
   function limparAnalise() {
     analiseAtual = null;
     const box = document.getElementById('analise-box');
     box.classList.remove('ativa');
     box.innerHTML = '';
+    document.getElementById('resumo-vazio').style.display = 'block';
   }
 
-  // ===== Renderização geral (tabela + total + botões) =====
+  // ===== TABELA COM MERCADOS =====
+  function renderizarTabelaComMercados() {
+    const thead = document.getElementById('cabecalho-tabela');
+    const tbody = document.getElementById('corpo-tabela');
+
+    let thHTML = '<tr>';
+    thHTML += '<th style="width:44px">✓</th>';
+    thHTML += '<th>Produto</th>';
+    thHTML += '<th style="text-align:right">Seu valor</th>';
+    mercados.forEach(m => {
+      thHTML += `<th class="mercado-col" style="text-align:right">${m.nome}</th>`;
+    });
+    thHTML += '<th style="text-align:center">Status</th>';
+    thHTML += '<th></th>';
+    thHTML += '</tr>';
+    thead.innerHTML = thHTML;
+
+    tbody.innerHTML = '';
+
+    if (itens.length === 0) {
+      const colspan = 5 + mercados.length;
+      tbody.innerHTML = `<tr><td colspan="${colspan}" class="vazio">Nenhum item adicionado ainda.</td></tr>`;
+      return;
+    }
+
+    itens.forEach(item => {
+      const precosMercados = precosDoProdutoEmMercados(item.nome);
+      const valores = Object.values(precosMercados);
+      const menor = valores.length > 0 ? Math.min(...valores) : null;
+      const ref = buscarReferencia(item.nome);
+
+      let statusClasse = 'ok';
+      let statusLabel = '⚡ Na média';
+      let seuPrecoClasse = '';
+      if (ref) {
+        if (item.valor > ref.max) { statusClasse = 'caro'; statusLabel = '⚠️ Acima do máx'; seuPrecoClasse = 'caro'; }
+        else if (item.valor < ref.min) { statusClasse = 'bom'; statusLabel = '✅ Abaixo do mín'; seuPrecoClasse = 'bom'; }
+        else if (item.valor <= ref.medio) { statusClasse = 'bom'; statusLabel = '👍 Bom preço'; seuPrecoClasse = 'bom'; }
+        else { statusClasse = 'ok'; statusLabel = '⚡ Na média'; seuPrecoClasse = 'ok'; }
+      } else {
+        statusClasse = 'ok'; statusLabel = 'Sem referência';
+      }
+
+      const tr = document.createElement('tr');
+      if (item.comprado) tr.classList.add('comprado');
+
+      // Checkbox
+      let cells = `<td class="check">
+        <input type="checkbox" class="chk" ${item.comprado ? 'checked' : ''}
+          onchange="toggleComprado(${item.id}, this.checked)">
+      </td>`;
+
+      // Produto
+      cells += `<td>${item.nome}</td>`;
+
+      // Seu valor
+      cells += `<td class="valor seu-preco ${seuPrecoClasse}">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
+
+      // Mercados
+      mercados.forEach(m => {
+        const precoMercado = precosMercados[m.id];
+        if (precoMercado === undefined) {
+          cells += `<td class="mercado-valor"><span class="sem-preco">—</span></td>`;
+        } else {
+          const ehMaisBarato = menor !== null && precoMercado === menor;
+          const classe = ehMaisBarato ? 'mercado-valor mais-barato' : 'mercado-valor';
+          cells += `<td class="${classe}" style="text-align:right">R$ ${precoMercado.toFixed(2).replace('.', ',')}</td>`;
+        }
+      });
+
+      cells += `<td style="text-align:center"><span class="badge ${statusClasse}">${statusLabel}</span></td>`;
+      cells += `<td class="acoes"><button class="btn-remover" onclick="remover(${item.id})">✕</button></td>`;
+
+      tr.innerHTML = cells;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ===== TOTAIS / PAINEL INFERIOR =====
+  function atualizarTotais() {
+    const totalGeral = itens.reduce((s, i) => s + i.valor, 0);
+    const comprados = itens.filter(i => i.comprado);
+    const faltam = itens.filter(i => !i.comprado);
+
+    const valorComprado = comprados.reduce((s, i) => s + i.valor, 0);
+    const valorFalta = faltam.reduce((s, i) => s + i.valor, 0);
+
+    document.getElementById('valor-comprado').textContent = 'R$ ' + valorComprado.toFixed(2).replace('.', ',');
+    document.getElementById('qtd-comprado').textContent = comprados.length + ' item(ns)';
+
+    document.getElementById('valor-falta').textContent = 'R$ ' + valorFalta.toFixed(2).replace('.', ',');
+    document.getElementById('qtd-falta').textContent = faltam.length + ' item(ns)';
+
+    document.getElementById('total-geral').textContent = 'R$ ' + totalGeral.toFixed(2).replace('.', ',');
+    document.getElementById('qtd-total').textContent = itens.length + ' item(ns)';
+
+    document.getElementById('contador-itens').textContent = itens.length;
+  }
+
   function renderizar() {
     renderizarTabelaComMercados();
-
-    const total = itens.reduce((soma, i) => soma + i.valor, 0);
-    document.getElementById('total').textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+    atualizarTotais();
 
     const habilitar = itens.length > 0;
     document.getElementById('btn-pdf').disabled = !habilitar;
     document.getElementById('btn-analisar').disabled = !habilitar;
   }
 
-  // ===== Análise resumida (card abaixo da tabela) =====
+  // ===== ANÁLISE =====
   function analisarPrecos() {
     if (itens.length === 0) return;
 
@@ -749,7 +866,7 @@
     let encontrados = 0;
     let semRef = 0;
     const detalhes = [];
-    const vencedores = {}; // mercadoId -> qtd de vezes que foi o mais barato
+    const vencedores = {};
 
     itens.forEach(item => {
       totalAtual += item.valor;
@@ -760,31 +877,17 @@
         encontrados++;
         const menor = Math.min(...valores);
         totalMelhorMercado += menor;
-
-        // descobre qual mercado tem o menor (se houver empate, conta para todos)
         Object.keys(precosMercados).forEach(mId => {
-          if (precosMercados[mId] === menor) {
-            vencedores[mId] = (vencedores[mId] || 0) + 1;
-          }
+          if (precosMercados[mId] === menor) vencedores[mId] = (vencedores[mId] || 0) + 1;
         });
-
-        detalhes.push({
-          nome: item.nome, valor: item.valor,
-          menor, precosMercados,
-          ref: buscarReferencia(item.nome)
-        });
+        detalhes.push({ nome: item.nome, valor: item.valor, menor, precosMercados, ref: buscarReferencia(item.nome) });
       } else {
         semRef++;
-        totalMelhorMercado += item.valor; // sem mercado, conta o próprio valor
-        detalhes.push({
-          nome: item.nome, valor: item.valor,
-          menor: null, precosMercados: {},
-          ref: buscarReferencia(item.nome)
-        });
+        totalMelhorMercado += item.valor;
+        detalhes.push({ nome: item.nome, valor: item.valor, menor: null, precosMercados: {}, ref: buscarReferencia(item.nome) });
       }
     });
 
-    // Ranking de mercados mais baratos
     let rankingHTML = '';
     const ranking = Object.keys(vencedores)
       .map(mId => {
@@ -815,20 +918,15 @@
     html += resumo + rankingHTML;
     box.innerHTML = html;
     box.classList.add('ativa');
+    document.getElementById('resumo-vazio').style.display = 'none';
 
-    analiseAtual = {
-      detalhes, totalAtual, totalMelhorMercado, economia, encontrados, semRef
-    };
+    analiseAtual = { detalhes, totalAtual, totalMelhorMercado, economia, encontrados, semRef };
   }
 
-  document.getElementById('valor').addEventListener('keypress', e => {
-    if (e.key === 'Enter') adicionar();
-  });
-  document.getElementById('produto').addEventListener('keypress', e => {
-    if (e.key === 'Enter') document.getElementById('valor').focus();
-  });
+  document.getElementById('valor').addEventListener('keypress', e => { if (e.key === 'Enter') adicionar(); });
+  document.getElementById('produto').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('valor').focus(); });
 
-  // ===== PDF com tabela completa (inclui colunas de mercados) =====
+  // ===== PDF =====
   async function gerarPDF() {
     if (itens.length === 0) return;
 
@@ -840,15 +938,13 @@
 
     const relatorio = document.getElementById('relatorio-pdf');
 
-    // Cabeçalho da tabela do PDF (mesma lógica da tela)
-    let thPDF = '<tr><th style="width:30px">#</th><th>Produto</th>' +
+    let thPDF = '<tr><th style="width:30px">✓</th><th style="width:25px">#</th><th>Produto</th>' +
                 '<th style="text-align:right">Seu valor</th>';
     mercados.forEach(m => {
       thPDF += `<th style="text-align:right;background:#16a085">${m.nome}</th>`;
     });
     thPDF += '<th>Status</th></tr>';
 
-    // Linhas
     let linhas = '';
     itens.forEach((item, i) => {
       const precosMercados = precosDoProdutoEmMercados(item.nome);
@@ -864,7 +960,9 @@
         else statusLabel = '⚡ Na média';
       }
 
-      let linha = `<tr><td>${i + 1}</td><td>${item.nome}</td>
+      const mark = item.comprado ? '✅' : '☐';
+      let linha = `<tr><td style="text-align:center">${mark}</td><td>${i + 1}</td>
+        <td style="${item.comprado ? 'text-decoration:line-through;color:#999' : ''}">${item.nome}</td>
         <td style="text-align:right">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
 
       mercados.forEach(m => {
@@ -882,16 +980,19 @@
       linhas += linha;
     });
 
-    // Seção de resumo (se análise foi feita)
+    // Totais no PDF
+    const comprados = itens.filter(i => i.comprado);
+    const faltam = itens.filter(i => !i.comprado);
+    const valorComprado = comprados.reduce((s, i) => s + i.valor, 0);
+    const valorFalta = faltam.reduce((s, i) => s + i.valor, 0);
+
     let resumoHTML = '';
     if (analiseAtual) {
       const ranking = {};
       analiseAtual.detalhes.forEach(d => {
         if (d.menor === null) return;
         Object.keys(d.precosMercados).forEach(mId => {
-          if (d.precosMercados[mId] === d.menor) {
-            ranking[mId] = (ranking[mId] || 0) + 1;
-          }
+          if (d.precosMercados[mId] === d.menor) ranking[mId] = (ranking[mId] || 0) + 1;
         });
       });
       const rankingArr = Object.keys(ranking)
@@ -928,18 +1029,32 @@
         <thead>${thPDF}</thead>
         <tbody>${linhas}</tbody>
       </table>
-      <p class="total-final">Total: R$ ${total.toFixed(2).replace('.', ',')}</p>
+
+      <div style="margin-top:20px;display:flex;gap:12px">
+        <div style="flex:1;padding:12px;border-radius:8px;background:#e0ffe6;color:#1e8449;text-align:center">
+          <div style="font-size:0.75rem;text-transform:uppercase">✅ Já comprado</div>
+          <div style="font-size:1.2rem;font-weight:bold">R$ ${valorComprado.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:0.75rem">${comprados.length} item(ns)</div>
+        </div>
+        <div style="flex:1;padding:12px;border-radius:8px;background:#fff4d6;color:#b9770e;text-align:center">
+          <div style="font-size:0.75rem;text-transform:uppercase">🕒 Falta comprar</div>
+          <div style="font-size:1.2rem;font-weight:bold">R$ ${valorFalta.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:0.75rem">${faltam.length} item(ns)</div>
+        </div>
+        <div style="flex:1;padding:12px;border-radius:8px;background:#eef2ff;color:#4a5bd8;text-align:center">
+          <div style="font-size:0.75rem;text-transform:uppercase">💰 Total geral</div>
+          <div style="font-size:1.2rem;font-weight:bold">R$ ${total.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:0.75rem">${itens.length} item(ns)</div>
+        </div>
+      </div>
+
       ${resumoHTML}
       <p style="text-align:center;color:#999;font-size:0.8rem;margin-top:30px">
         ${itens.length} item(ns) na lista • ${mercados.length} mercado(s) cadastrado(s)
       </p>
     `;
 
-    const canvas = await html2canvas(relatorio, {
-      scale: 2,
-      backgroundColor: '#ffffff'
-    });
-
+    const canvas = await html2canvas(relatorio, { scale: 2, backgroundColor: '#ffffff' });
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF('p', 'mm', 'a4');
     const larguraPagina = pdf.internal.pageSize.getWidth();
@@ -964,10 +1079,8 @@
         ctx.drawImage(canvas, 0, posicaoYCanva * proporcao,
           canvas.width, canvasTemp.height, 0, 0,
           canvasTemp.width, canvasTemp.height);
-
         pdf.addImage(canvasTemp.toDataURL('image/png'), 'PNG',
           10, 10, imgLargura, alturaAtual);
-
         alturaRestante -= alturaAtual;
         posicaoYCanva += alturaAtual;
         if (alturaRestante > 0) pdf.addPage();
