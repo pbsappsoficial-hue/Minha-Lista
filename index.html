@@ -13,478 +13,365 @@
     min-height: 100vh;
     display: flex;
     justify-content: center;
+    align-items: flex-start;
     padding: 20px;
   }
   .app {
     background: #fff;
     width: 100%;
-    max-width: 1000px;
-    border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-    padding: 30px;
+    max-width: 820px;
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    padding: 28px;
     height: fit-content;
+  }
+
+  /* ===== CABEÇALHO ===== */
+  .cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    gap: 10px;
   }
   h1 {
     color: #764ba2;
-    text-align: center;
-    margin-bottom: 20px;
-    font-size: 1.8rem;
+    font-size: 1.7rem;
+    margin: 0;
+    line-height: 1.1;
   }
-
-  /* ===== ABAS ===== */
-  .abas {
+  .menu-wrap { position: relative; flex-shrink: 0; }
+  .btn-menu {
+    background: #f7f4fb;
+    border: 1px solid #eee;
+    color: #764ba2;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
     display: flex;
-    gap: 6px;
-    margin-bottom: 22px;
-    border-bottom: 2px solid #eee;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: bold;
+    transition: background 0.2s, transform 0.1s;
+    user-select: none;
   }
-  .aba {
-    flex: 1;
-    padding: 12px 10px;
+  .btn-menu:hover { background: #efe9f7; }
+  .btn-menu:active { transform: scale(0.95); }
+
+  .menu-dropdown {
+    position: absolute;
+    right: 0;
+    top: 52px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+    min-width: 260px;
+    padding: 8px;
+    display: none;
+    z-index: 1000;
+    border: 1px solid #eee;
+    animation: menuIn 0.15s ease-out;
+  }
+  @keyframes menuIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .menu-dropdown.aberto { display: block; }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
     background: none;
     border: none;
-    border-bottom: 3px solid transparent;
-    font-size: 1rem;
-    font-weight: bold;
-    color: #999;
-    cursor: pointer;
-    transition: color 0.2s, border 0.2s;
-    margin-bottom: -2px;
-  }
-  .aba:hover { color: #764ba2; }
-  .aba.ativa {
-    color: #764ba2;
-    border-bottom-color: #764ba2;
-  }
-  .aba .contador {
-    display: inline-block;
-    background: #764ba2;
-    color: #fff;
-    font-size: 0.72rem;
-    padding: 1px 7px;
     border-radius: 10px;
-    margin-left: 4px;
-    vertical-align: middle;
+    font-size: 0.95rem;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s;
   }
-  .aba.ativa .contador { background: #764ba2; }
+  .menu-item:hover { background: #f7f4fb; }
+  .menu-item .icone { font-size: 1.15rem; width: 22px; text-align: center; }
+  .menu-divisor { height: 1px; background: #eee; margin: 6px 8px; }
 
-  .painel { display: none; }
-  .painel.ativo { display: block; }
-
-  /* ===== FORMULÁRIOS ===== */
+  /* FORM */
   .form {
     display: flex;
     gap: 10px;
     margin-bottom: 25px;
     flex-wrap: wrap;
+    background: #faf8fd;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid #f0ebf8;
   }
-  .form input, .form select {
-    flex: 1;
-    min-width: 140px;
+  .form input {
+    flex: 1; min-width: 110px;
     padding: 12px 15px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid #e6e0f0;
     border-radius: 10px;
     font-size: 1rem;
-    transition: border 0.2s;
+    transition: border 0.2s, box-shadow 0.2s;
+    background: #fff;
   }
-  .form input:focus, .form select:focus {
+  .form input:focus {
     outline: none;
     border-color: #764ba2;
+    box-shadow: 0 0 0 3px rgba(118,75,162,0.12);
   }
+  .form input#quantidade { max-width: 90px; flex: 0 0 90px; }
   .form button {
-    padding: 12px 25px;
-    background: #764ba2;
-    color: #fff;
-    border: none;
+    padding: 12px 26px;
+    background: linear-gradient(135deg, #764ba2, #5a3680);
+    color: #fff; border: none;
     border-radius: 10px;
-    font-size: 1rem;
-    font-weight: bold;
+    font-size: 1rem; font-weight: bold;
     cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(118,75,162,0.3);
   }
-  .form button:hover { background: #5a3680; }
+  .form button:hover { box-shadow: 0 6px 16px rgba(118,75,162,0.4); }
   .form button:active { transform: scale(0.97); }
 
-  /* ===== TABELA ===== */
-  .tabela-wrap { overflow-x: auto; margin-bottom: 20px; }
+  /* ===== TABELA SEM SCROLL ===== */
+  .tabela-wrap { margin-bottom: 22px; }
   table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 100%;
+    table-layout: fixed;
   }
   th, td {
-    padding: 12px 10px;
+    padding: 12px 8px;
     text-align: left;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #f0f0f0;
     vertical-align: middle;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   th {
-    background: #f7f4fb;
-    color: #764ba2;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
+    background: #f7f4fb; color: #764ba2;
+    font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    font-weight: 700; white-space: nowrap;
   }
-  th.mercado-col { color: #117a65; background: #eaf7f3; }
-  td.valor { text-align: right; white-space: nowrap; }
-  td.mercado-valor { text-align: right; white-space: nowrap; font-size: 0.95rem; }
-  td.acoes { text-align: center; width: 50px; }
-  td.check { text-align: center; width: 44px; }
+  th:first-child { border-radius: 10px 0 0 10px; }
+  th:last-child { border-radius: 0 10px 10px 0; }
 
-  /* Checkbox de comprado */
-  .chk {
-    width: 22px;
-    height: 22px;
-    cursor: pointer;
-    accent-color: #1e8449;
-  }
+  td.valor { text-align: right; white-space: nowrap; }
+  td.qtd { text-align: center; white-space: nowrap; }
+  td.acoes { text-align: center; }
+  td.check { text-align: center; }
+  td.produto { white-space: nowrap; }
+
+  /* Larguras fixas para a tabela caber sempre */
+  .col-check { width: 40px; }
+  .col-produto { width: auto; }  /* ocupa o restante */
+  .col-qtd { width: 52px; }
+  .col-valor { width: 92px; }
+  .col-subtotal { width: 100px; }
+  .col-acoes { width: 82px; }
+
+  .chk { width: 20px; height: 20px; cursor: pointer; accent-color: #1e8449; }
   tr.comprado td { opacity: 0.55; }
   tr.comprado td:first-child { text-decoration: line-through; }
   tr.comprado td.valor { text-decoration: line-through; }
 
-  .btn-remover {
-    background: #ff4757;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    width: 32px;
-    height: 32px;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: background 0.2s;
+  .btn-acao {
+    border: none; border-radius: 8px; width: 30px; height: 30px;
+    cursor: pointer; font-size: 0.85rem;
+    transition: background 0.2s, transform 0.1s;
+    margin: 0 1px;
+    display: inline-flex; align-items: center; justify-content: center;
   }
-  .btn-remover:hover { background: #d63031; }
+  .btn-acao:active { transform: scale(0.95); }
+  .btn-editar { background: #fef3cd; color: #b9770e; }
+  .btn-editar:hover { background: #fde8a5; }
+  .btn-remover { background: #ffe0e0; color: #d63031; }
+  .btn-remover:hover { background: #ffcccc; }
 
-  .vazio {
-    text-align: center;
-    color: #aaa;
-    padding: 20px;
-    font-style: italic;
+  .edit-input {
+    width: 100%; padding: 5px 6px; border: 2px solid #f39c12;
+    border-radius: 6px; font-size: 0.85rem; background: #fffdf5;
   }
+  .edit-input:focus { outline: none; border-color: #d68910; }
+  .edit-input.qtd-edit { text-align: center; }
+  .edit-input.valor-edit { text-align: right; }
+  .edit-acoes { display: flex; gap: 3px; justify-content: center; }
+  .btn-salvar-edicao { background: #d4f7e4; color: #1e8449; }
+  .btn-salvar-edicao:hover { background: #a8e6b8; }
+  .btn-cancelar-edicao { background: #e8e8e8; color: #555; }
+  .btn-cancelar-edicao:hover { background: #d5d5d5; }
 
-  .mais-barato {
-    background: #d4f7e4;
-    color: #1e8449;
-    font-weight: bold;
-    border-radius: 8px;
-  }
-  .mais-barato::after {
-    content: '🏆';
-    font-size: 0.85rem;
-    margin-left: 5px;
-  }
-  .sem-preco { color: #bbb; font-style: italic; font-size: 0.85rem; }
-  .seu-preco { color: #4a5bd8; font-weight: bold; }
-  .seu-preco.caro { color: #d63031; }
-  .seu-preco.bom  { color: #1e8449; }
-  .seu-preco.ok   { color: #b9770e; }
+  .vazio { text-align: center; color: #aaa; padding: 24px; font-style: italic; }
 
-  .badge {
-    display: inline-block;
-    padding: 3px 9px;
-    border-radius: 20px;
-    font-size: 0.78rem;
-    font-weight: bold;
-    white-space: nowrap;
-  }
-  .badge.caro { background: #ffe0e0; color: #d63031; }
-  .badge.bom  { background: #e0ffe6; color: #1e8449; }
-  .badge.ok   { background: #fff4d6; color: #b9770e; }
-
-  /* ===== TOTAIS ===== */
-  .total-box {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff;
-    padding: 18px 25px;
-    border-radius: 12px;
-    font-size: 1.3rem;
-    font-weight: bold;
-    margin-bottom: 20px;
-  }
-
-  /* ===== PAINEL INFERIOR ORGANIZADO ===== */
+  /* PAINEL INFERIOR - 3 cards lado a lado, sem scroll */
   .painel-inferior {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 20px;
+    margin-bottom: 22px;
   }
   .card-total {
-    border-radius: 12px;
-    padding: 16px;
-    text-align: center;
+    border-radius: 14px; padding: 14px 10px; text-align: center; min-width: 0;
+    transition: transform 0.15s;
   }
+  .card-total:hover { transform: translateY(-2px); }
   .card-total .titulo {
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 6px;
-    opacity: 0.9;
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 6px; opacity: 0.9; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; font-weight: 700;
   }
   .card-total .valor {
-    font-size: 1.35rem;
-    font-weight: bold;
+    font-size: 1.2rem; font-weight: bold; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
   }
-  .card-total .qtd {
-    font-size: 0.78rem;
-    margin-top: 4px;
-    opacity: 0.85;
-  }
-  .card-comprado {
-    background: #e0ffe6;
-    color: #1e8449;
-    border: 2px solid #a8e6b8;
-  }
-  .card-falta {
-    background: #fff4d6;
-    color: #b9770e;
-    border: 2px solid #f5d78a;
-  }
-  .card-total-geral {
-    background: #eef2ff;
-    color: #4a5bd8;
-    border: 2px solid #c3ccff;
-  }
+  .card-total .qtd { font-size: 0.7rem; margin-top: 4px; opacity: 0.85; }
+  .card-comprado { background: #e0ffe6; color: #1e8449; border: 2px solid #a8e6b8; }
+  .card-falta { background: #fff4d6; color: #b9770e; border: 2px solid #f5d78a; }
+  .card-total-geral { background: #eef2ff; color: #4a5bd8; border: 2px solid #c3ccff; }
 
-  /* ===== BOTÕES ===== */
   .btn-pdf {
-    width: 100%;
-    padding: 15px;
-    background: #27ae60;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
+    width: 100%; padding: 15px;
+    background: linear-gradient(135deg, #27ae60, #1e8449);
+    color: #fff; border: none; border-radius: 12px;
+    font-size: 1.05rem; font-weight: bold; cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 6px 16px rgba(39,174,96,0.28);
   }
-  .btn-pdf:hover { background: #219a52; }
-  .btn-pdf:disabled { background: #ccc; cursor: not-allowed; }
-
-  .btn-analisar {
-    width: 100%;
-    padding: 15px;
-    background: #f39c12;
-    color: #fff;
-    border: none;
-    border-radius: 10px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
-    margin-bottom: 12px;
-  }
-  .btn-analisar:hover { background: #d68910; }
-  .btn-analisar:disabled { background: #ccc; cursor: not-allowed; }
-
-  .analise-box {
-    display: none;
-    margin-bottom: 20px;
-    border: 2px solid #f39c12;
-    border-radius: 12px;
-    padding: 20px;
-    background: #fffdf5;
-  }
-  .analise-box.ativa { display: block; }
-  .analise-box h3 {
-    color: #d68910;
-    margin-bottom: 15px;
-    font-size: 1.1rem;
-  }
-  .analise-resumo {
-    margin-top: 10px;
-    padding-top: 15px;
-    border-top: 2px solid #f39c12;
-    font-size: 1rem;
-    font-weight: bold;
-    color: #764ba2;
-  }
-
-  /* ===== MERCADOS ===== */
-  .mercado-form {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-bottom: 15px;
-  }
-  .mercado-form input {
-    flex: 1;
-    min-width: 140px;
-    padding: 10px 12px;
-    border: 2px solid #e0e0e0;
-    border-radius: 8px;
-    font-size: 0.95rem;
-  }
-  .mercado-form input:focus { outline: none; border-color: #16a085; }
-  .mercado-form button {
-    padding: 10px 20px;
-    background: #16a085;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
-  }
-  .mercado-form button:hover { background: #117a65; }
-
-  .mercado-lista { margin-top: 10px; }
-  .mercado-card {
-    border: 1px solid #cfeee6;
-    border-radius: 10px;
-    padding: 12px 15px;
-    margin-bottom: 10px;
-    background: #fff;
-  }
-  .mercado-card .cabecalho {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .mercado-card .nome-mercado {
-    font-weight: bold;
-    color: #117a65;
-    font-size: 1rem;
-  }
-  .mercado-card .btn-remover-mercado {
-    background: #ff4757;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .mercado-card .btn-remover-mercado:hover { background: #d63031; }
-  .mercado-card .produtos { font-size: 0.88rem; color: #555; }
-  .mercado-card .produtos .tag {
-    display: inline-block;
-    background: #eaf7f3;
-    color: #117a65;
-    padding: 3px 9px;
-    border-radius: 12px;
-    margin: 3px 4px 3px 0;
-    font-size: 0.82rem;
-  }
+  .btn-pdf:hover { box-shadow: 0 8px 20px rgba(39,174,96,0.38); }
+  .btn-pdf:active { transform: scale(0.98); }
+  .btn-pdf:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
 
   /* Relatório PDF */
   #relatorio-pdf {
-    position: absolute;
-    left: -9999px;
-    width: 760px;
-    background: #fff;
-    padding: 40px;
-    font-family: Arial, sans-serif;
+    position: absolute; left: -9999px; width: 760px; background: #fff;
+    padding: 40px; font-family: Arial, sans-serif;
   }
   #relatorio-pdf h2 { color: #764ba2; text-align: center; margin-bottom: 10px; }
   #relatorio-pdf .data { text-align: center; color: #666; margin-bottom: 25px; font-size: 0.9rem; }
   #relatorio-pdf table { width: 100%; border-collapse: collapse; }
   #relatorio-pdf th, #relatorio-pdf td {
-    padding: 9px 8px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-    font-size: 0.9rem;
+    padding: 8px 6px; border-bottom: 1px solid #ddd; text-align: left; font-size: 0.85rem;
   }
   #relatorio-pdf th { background: #764ba2; color: #fff; }
-  #relatorio-pdf .total-final {
-    margin-top: 20px;
-    text-align: right;
-    font-size: 1.3rem;
-    font-weight: bold;
-    color: #764ba2;
-  }
-  #relatorio-pdf .mais-barato-cell {
-    background: #d4f7e4;
-    color: #1e8449;
-    font-weight: bold;
-    text-align: right;
-  }
 
-  @media (max-width: 640px) {
+  /* ===== RESPONSIVO (sem scroll) ===== */
+  @media (max-width: 560px) {
+    .app { padding: 20px; border-radius: 14px; }
+    h1 { font-size: 1.4rem; }
     .painel-inferior { grid-template-columns: 1fr; }
+    .card-total .valor { font-size: 1.4rem; }
+    .card-total .titulo { font-size: 0.72rem; }
+
+    /* Na tabela: esconde Qtd e Subtotal em telas muito pequenas,
+       mantendo o essencial (check, produto, valor unit., ações) */
+    .col-qtd { display: none; }
+    .col-subtotal { display: none; }
+    .col-valor { width: 80px; }
+    .col-acoes { width: 72px; }
+    .btn-acao { width: 28px; height: 28px; font-size: 0.8rem; }
+    th, td { padding: 10px 6px; font-size: 0.88rem; }
+  }
+  @media (max-width: 400px) {
+    .app { padding: 16px; }
+    h1 { font-size: 1.25rem; }
+    .btn-menu { width: 40px; height: 40px; font-size: 1.35rem; }
+    .form { padding: 12px; gap: 8px; }
+    .form input { padding: 10px 12px; font-size: 0.95rem; }
+    .form button { padding: 10px 18px; font-size: 0.95rem; }
   }
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>🛒 Lista de Compras</h1>
-
-  <!-- ===== ABAS ===== -->
-  <div class="abas">
-    <button class="aba ativa" onclick="trocarAba('lista', this)">
-      🛒 Lista <span class="contador" id="contador-itens">0</span>
-    </button>
-    <button class="aba" onclick="trocarAba('mercados', this)">
-      🏪 Mercados <span class="contador" id="contador-mercados">0</span>
-    </button>
-    <button class="aba" onclick="trocarAba('resumo', this)">
-      📊 Resumo
-    </button>
-  </div>
-
-  <!-- ===== ABA LISTA ===== -->
-  <div class="painel ativo" id="painel-lista">
-    <div class="form">
-      <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
-      <input type="number" id="valor" placeholder="Valor (R$)" step="0.01" min="0">
-      <button onclick="adicionar()">Adicionar</button>
-    </div>
-
-    <div class="tabela-wrap">
-      <table id="tabela">
-        <thead id="cabecalho-tabela"></thead>
-        <tbody id="corpo-tabela"></tbody>
-      </table>
-    </div>
-
-    <!-- Painel inferior organizado -->
-    <div class="painel-inferior">
-      <div class="card-total card-comprado">
-        <div class="titulo">✅ Já comprado</div>
-        <div class="valor" id="valor-comprado">R$ 0,00</div>
-        <div class="qtd" id="qtd-comprado">0 item(ns)</div>
-      </div>
-      <div class="card-total card-falta">
-        <div class="titulo">🕒 Falta comprar</div>
-        <div class="valor" id="valor-falta">R$ 0,00</div>
-        <div class="qtd" id="qtd-falta">0 item(ns)</div>
-      </div>
-      <div class="card-total card-total-geral">
-        <div class="titulo">💰 Total geral</div>
-        <div class="valor" id="total-geral">R$ 0,00</div>
-        <div class="qtd" id="qtd-total">0 item(ns)</div>
+  <!-- CABEÇALHO -->
+  <div class="cabecalho">
+    <h1>🛒 Lista de Compras</h1>
+    <div class="menu-wrap">
+      <button class="btn-menu" id="btn-menu" onclick="toggleMenu(event)" title="Menu" aria-label="Menu">⋮</button>
+      <div class="menu-dropdown" id="menu-dropdown">
+        <button class="menu-item" onclick="exportarJSON()">
+          <span class="icone">📤</span> Exportar lista (JSON)
+        </button>
+        <button class="menu-item" onclick="acionarImportar()">
+          <span class="icone">📥</span> Importar lista (JSON)
+        </button>
+        <div class="menu-divisor"></div>
+        <button class="menu-item" onclick="abrirRodape()">
+          <span class="icone">📝</span> Frase/rodapé do PDF
+        </button>
+        <div class="menu-divisor"></div>
+        <button class="menu-item" onclick="limparTudo()">
+          <span class="icone">🗑️</span> Limpar lista
+        </button>
       </div>
     </div>
-
-    <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
-      📄 Gerar Lista em PDF
-    </button>
+    <input type="file" id="input-arquivo" accept=".json,application/json" style="display:none" onchange="importarJSON(event)">
   </div>
 
-  <!-- ===== ABA MERCADOS ===== -->
-  <div class="painel" id="painel-mercados">
-    <h3 style="color:#117a65;margin-bottom:15px">🏪 Mercados e preços de referência</h3>
-    <div class="mercado-form">
-      <input type="text" id="nome-mercado" placeholder="Nome do mercado (ex: Atacadão)" autocomplete="off">
-      <button onclick="adicionarMercado()">Cadastrar mercado</button>
+  <div class="form">
+    <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
+    <input type="number" id="quantidade" placeholder="Qtd" step="1" min="1" value="1">
+    <input type="number" id="valor" placeholder="Valor unit. (R$)" step="0.01" min="0">
+    <button onclick="adicionar()">Adicionar</button>
+  </div>
+
+  <!-- TABELA SEM SCROLL -->
+  <div class="tabela-wrap">
+    <table id="tabela">
+      <thead id="cabecalho-tabela"></thead>
+      <tbody id="corpo-tabela"></tbody>
+    </table>
+  </div>
+
+  <div class="painel-inferior">
+    <div class="card-total card-comprado">
+      <div class="titulo">✅ Já comprado</div>
+      <div class="valor" id="valor-comprado">R$ 0,00</div>
+      <div class="qtd" id="qtd-comprado">0 item(ns)</div>
     </div>
-    <div class="mercado-lista" id="mercado-lista"></div>
+    <div class="card-total card-falta">
+      <div class="titulo">🕒 Falta comprar</div>
+      <div class="valor" id="valor-falta">R$ 0,00</div>
+      <div class="qtd" id="qtd-falta">0 item(ns)</div>
+    </div>
+    <div class="card-total card-total-geral">
+      <div class="titulo">💰 Total geral</div>
+      <div class="valor" id="total-geral">R$ 0,00</div>
+      <div class="qtd" id="qtd-total">0 item(ns)</div>
+    </div>
   </div>
 
-  <!-- ===== ABA RESUMO ===== -->
-  <div class="painel" id="painel-resumo">
-    <button class="btn-analisar" id="btn-analisar" onclick="analisarPrecos()" disabled>
-      🔍 Recalcular análise de preços
-    </button>
-    <div class="analise-box" id="analise-box"></div>
-    <div id="resumo-vazio" class="vazio">
-      Adicione itens à lista e cadastre mercados para ver a análise aqui.
+  <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
+    📄 Gerar Lista em PDF
+  </button>
+</div>
+
+<!-- MODAL: Frase/rodapé do PDF -->
+<div id="modal-rodape" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:2000;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:16px;max-width:480px;width:100%;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+    <h3 style="color:#764ba2;margin-bottom:10px">📝 Frase / rodapé do PDF</h3>
+    <p style="font-size:0.88rem;color:#666;margin-bottom:14px">
+      Essa frase aparece em <strong>letra pequena</strong> no rodapé do PDF gerado.
+      Deixe em branco para não exibir nada.
+    </p>
+    <textarea id="input-rodape" rows="3" maxlength="200"
+      placeholder="Ex: Feito com carinho ❤️ — Lista atualizada em casa"
+      style="width:100%;padding:12px;border:2px solid #e6e0f0;border-radius:10px;font-size:0.95rem;resize:vertical;font-family:inherit"></textarea>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+      <button onclick="fecharRodape()"
+        style="padding:10px 18px;background:#eee;border:none;border-radius:8px;font-weight:bold;cursor:pointer;color:#555">
+        Cancelar
+      </button>
+      <button onclick="salvarRodape()"
+        style="padding:10px 18px;background:#764ba2;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer">
+        Salvar
+      </button>
     </div>
   </div>
 </div>
@@ -492,243 +379,196 @@
 <div id="relatorio-pdf"></div>
 
 <script>
-  let itens = [];       // { id, nome, valor, comprado }
-  let analiseAtual = null;
-  let mercados = [];    // { id, nome, precos: { produtoNormalizado: valor } }
+  let itens = [];
+  let editandoId = null;
+  let rodapePDF = '';
 
-  const BASE_PRECOS = {
-    'arroz':       { min: 18.00, medio: 24.00, max: 30.00 },
-    'feijão':      { min: 6.00,  medio: 9.00,  max: 13.00 },
-    'açúcar':      { min: 3.50,  medio: 5.00,  max: 7.00 },
-    'café':        { min: 12.00, medio: 18.00, max: 25.00 },
-    'leite':       { min: 3.50,  medio: 4.80,  max: 6.50 },
-    'pão':         { min: 5.00,  medio: 8.00,  max: 12.00 },
-    'ovo':         { min: 10.00, medio: 15.00, max: 22.00 },
-    'óleo':        { min: 6.00,  medio: 8.50,  max: 12.00 },
-    'macarrão':    { min: 3.00,  medio: 5.00,  max: 8.00 },
-    'carne':       { min: 25.00, medio: 38.00, max: 55.00 },
-    'frango':      { min: 12.00, medio: 18.00, max: 26.00 },
-    'peixe':       { min: 20.00, medio: 32.00, max: 48.00 },
-    'banana':      { min: 4.00,  medio: 6.50,  max: 10.00 },
-    'maçã':        { min: 6.00,  medio: 9.00,  max: 14.00 },
-    'tomate':      { min: 5.00,  medio: 8.00,  max: 13.00 },
-    'batata':      { min: 4.00,  medio: 6.50,  max: 10.00 },
-    'cebola':      { min: 4.00,  medio: 6.00,  max: 9.00 },
-    'alface':      { min: 3.00,  medio: 5.00,  max: 8.00 },
-    'sabão':       { min: 8.00,  medio: 14.00, max: 22.00 },
-    'detergente':  { min: 2.00,  medio: 3.50,  max: 5.50 },
-    'papel higiênico': { min: 12.00, medio: 20.00, max: 32.00 },
-    'shampoo':     { min: 12.00, medio: 20.00, max: 35.00 },
-    'pasta de dente': { min: 5.00, medio: 8.00, max: 13.00 },
-    'refrigerante':{ min: 5.00,  medio: 8.00,  max: 12.00 },
-    'suco':        { min: 6.00,  medio: 10.00, max: 15.00 },
-    'água':        { min: 1.50,  medio: 2.50,  max: 4.00 },
-    'cerveja':     { min: 3.50,  medio: 6.00,  max: 10.00 },
-    'biscoito':    { min: 3.00,  medio: 5.50,  max: 9.00 },
-    'manteiga':    { min: 8.00,  medio: 12.00, max: 18.00 },
-    'queijo':      { min: 15.00, medio: 25.00, max: 40.00 },
-    'presunto':    { min: 10.00, medio: 16.00, max: 25.00 },
-    'iogurte':     { min: 3.00,  medio: 5.00,  max: 8.00 },
-    'ração':       { min: 20.00, medio: 35.00, max: 55.00 }
-  };
+  function fmt(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function subtotal(item) { return item.quantidade * item.valor; }
 
-  function normalizar(str) {
-    return str.toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim();
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
-  // ===== ABAS =====
-  function trocarAba(nome, btn) {
-    document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
-    btn.classList.add('ativa');
-    document.querySelectorAll('.painel').forEach(p => p.classList.remove('ativo'));
-    document.getElementById('painel-' + nome).classList.add('ativo');
+  // ===== MENU 3 PONTOS =====
+  function toggleMenu(e) {
+    if (e) { e.stopPropagation(); e.preventDefault(); }
+    document.getElementById('menu-dropdown').classList.toggle('aberto');
   }
-
-  // ===== MERCADOS =====
-  function salvarMercados() { localStorage.setItem('mercadosRef', JSON.stringify(mercados)); }
-  function carregarMercados() {
-    const salvo = localStorage.getItem('mercadosRef');
-    if (salvo) { try { mercados = JSON.parse(salvo); } catch(e) { mercados = []; } }
-    renderizarMercados();
+  function fecharMenu() {
+    document.getElementById('menu-dropdown').classList.remove('aberto');
   }
-
-  function adicionarMercado() {
-    const nome = document.getElementById('nome-mercado').value.trim();
-    if (!nome) { alert('Digite o nome do mercado!'); return; }
-    mercados.push({ id: Date.now(), nome, precos: {} });
-    document.getElementById('nome-mercado').value = '';
-    salvarMercados();
-    renderizarMercados();
-    renderizar();
-    limparAnalise();
-  }
-
-  function removerMercado(id) {
-    if (!confirm('Remover este mercado e todos os seus preços de referência?')) return;
-    mercados = mercados.filter(m => m.id !== id);
-    salvarMercados();
-    renderizarMercados();
-    renderizar();
-    limparAnalise();
-  }
-
-  function adicionarPrecoMercado(mercadoId) {
-    const inputProd = document.getElementById('prod-' + mercadoId);
-    const inputValor = document.getElementById('val-' + mercadoId);
-    const nomeProd = inputProd.value.trim();
-    const valor = parseFloat(inputValor.value);
-
-    if (!nomeProd) { alert('Digite o nome do produto!'); return; }
-    if (isNaN(valor) || valor < 0) { alert('Digite um valor válido!'); return; }
-
-    const mercado = mercados.find(m => m.id === mercadoId);
-    if (!mercado) return;
-
-    const chave = normalizar(nomeProd);
-    mercado.precos[chave] = valor;
-
-    inputProd.value = '';
-    inputValor.value = '';
-    inputProd.focus();
-
-    salvarMercados();
-    renderizarMercados();
-    renderizar();
-    limparAnalise();
-  }
-
-  function removerPrecoMercado(mercadoId, chave) {
-    const mercado = mercados.find(m => m.id === mercadoId);
-    if (!mercado) return;
-    delete mercado.precos[chave];
-    salvarMercados();
-    renderizarMercados();
-    renderizar();
-    limparAnalise();
-  }
-
-  function renderizarMercados() {
-    const lista = document.getElementById('mercado-lista');
-    lista.innerHTML = '';
-
-    document.getElementById('contador-mercados').textContent = mercados.length;
-
-    if (mercados.length === 0) {
-      lista.innerHTML = '<p class="vazio">Nenhum mercado cadastrado. Cadastre um mercado e adicione os preços dos produtos para usar como referência na análise.</p>';
-      return;
+  document.addEventListener('click', (e) => {
+    const dropdown = document.getElementById('menu-dropdown');
+    const btn = document.getElementById('btn-menu');
+    if (!dropdown || !btn) return;
+    if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+      dropdown.classList.remove('aberto');
     }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { fecharMenu(); fecharRodape(); }
+  });
 
-    mercados.forEach(m => {
-      const card = document.createElement('div');
-      card.className = 'mercado-card';
+  // ===== RODAPÉ DO PDF =====
+  function abrirRodape() {
+    fecharMenu();
+    document.getElementById('input-rodape').value = rodapePDF;
+    document.getElementById('modal-rodape').style.display = 'flex';
+    setTimeout(() => document.getElementById('input-rodape').focus(), 50);
+  }
+  function fecharRodape() {
+    document.getElementById('modal-rodape').style.display = 'none';
+  }
+  function salvarRodape() {
+    rodapePDF = document.getElementById('input-rodape').value.trim();
+    localStorage.setItem('rodapePDF', rodapePDF);
+    fecharRodape();
+  }
+  document.getElementById('modal-rodape').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-rodape') fecharRodape();
+  });
 
-      const chaves = Object.keys(m.precos);
-      let tags = '';
-      if (chaves.length === 0) {
-        tags = '<span style="color:#aaa;font-size:0.85rem">Sem preços cadastrados ainda.</span>';
-      } else {
-        chaves.forEach(chave => {
-          const valor = m.precos[chave];
-          tags += `<span class="tag">${chave} — R$ ${valor.toFixed(2).replace('.', ',')}
-            <button onclick="removerPrecoMercado(${m.id}, '${chave}')"
-              style="background:none;border:none;color:#d63031;cursor:pointer;font-weight:bold;margin-left:4px">×</button>
-          </span>`;
+  // ===== EXPORTAR / IMPORTAR =====
+  function exportarJSON() {
+    fecharMenu();
+    const dados = {
+      app: 'lista-compras',
+      versao: 1,
+      exportadoEm: new Date().toISOString(),
+      rodapePDF: rodapePDF,
+      itens: itens
+    };
+    const json = JSON.stringify(dados, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dataArquivo = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `lista-compras-${dataArquivo}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function acionarImportar() {
+    fecharMenu();
+    document.getElementById('input-arquivo').value = '';
+    document.getElementById('input-arquivo').click();
+  }
+
+  function importarJSON(event) {
+    const arquivo = event.target.files[0];
+    if (!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = (e) => {
+      try {
+        const dados = JSON.parse(e.target.result);
+        let listaBruta;
+        if (Array.isArray(dados)) listaBruta = dados;
+        else if (dados && Array.isArray(dados.itens)) listaBruta = dados.itens;
+        else throw new Error('Formato inválido: esperado array de itens ou objeto com "itens".');
+
+        const itensImportados = [];
+        listaBruta.forEach((raw, idx) => {
+          if (!raw || typeof raw !== 'object') return;
+          const nome = typeof raw.nome === 'string' ? raw.nome.trim() : '';
+          if (!nome) return;
+          const quantidade = Number(raw.quantidade) > 0 ? Math.floor(Number(raw.quantidade)) : 1;
+          const valor = Number(raw.valor);
+          if (isNaN(valor) || valor < 0) return;
+          itensImportados.push({
+            id: Date.now() + idx + Math.floor(Math.random() * 1000),
+            nome, quantidade, valor, comprado: !!raw.comprado
+          });
         });
-      }
 
-      card.innerHTML = `
-        <div class="cabecalho">
-          <span class="nome-mercado">🏪 ${m.nome}</span>
-          <button class="btn-remover-mercado" onclick="removerMercado(${m.id})">Remover mercado</button>
-        </div>
-        <div class="produtos">${tags}</div>
-        <div class="mercado-form" style="margin-top:10px;margin-bottom:0">
-          <input type="text" id="prod-${m.id}" placeholder="Produto" autocomplete="off">
-          <input type="number" id="val-${m.id}" placeholder="Valor (R$)" step="0.01" min="0">
-          <button onclick="adicionarPrecoMercado(${m.id})">+ Adicionar preço</button>
-        </div>
-      `;
-      lista.appendChild(card);
-    });
-  }
-
-  // ===== PREÇOS =====
-  function precosDoProdutoEmMercados(nome) {
-    const norm = normalizar(nome);
-    const resultado = {};
-    mercados.forEach(m => {
-      if (m.precos[norm] !== undefined) {
-        resultado[m.id] = m.precos[norm];
-      } else {
-        for (const chave in m.precos) {
-          if (norm.includes(chave) || chave.includes(norm)) {
-            resultado[m.id] = m.precos[chave];
-            break;
-          }
+        if (itensImportados.length === 0) {
+          alert('Nenhum item válido encontrado no arquivo.');
+          return;
         }
+
+        if (dados && typeof dados.rodapePDF === 'string') {
+          rodapePDF = dados.rodapePDF;
+          localStorage.setItem('rodapePDF', rodapePDF);
+        }
+
+        const acao = itens.length === 0
+          ? 'substituir'
+          : (confirm(`Arquivo contém ${itensImportados.length} item(ns).\n\nOK = Substituir a lista atual\nCancelar = Adicionar à lista atual`)
+              ? 'substituir' : 'adicionar');
+
+        itens = (acao === 'substituir') ? itensImportados : itens.concat(itensImportados);
+        editandoId = null;
+        salvar();
+        renderizar();
+        alert(`✅ ${itensImportados.length} item(ns) importado(s) com sucesso!`);
+      } catch (err) {
+        alert('❌ Erro ao importar: ' + err.message);
       }
-    });
-    return resultado;
+    };
+    leitor.onerror = () => alert('❌ Erro ao ler o arquivo.');
+    leitor.readAsText(arquivo);
   }
 
-  function buscarReferencia(nome) {
-    const precosMercados = precosDoProdutoEmMercados(nome);
-    const valores = Object.values(precosMercados);
-    if (valores.length > 0) {
-      return {
-        min: Math.min(...valores),
-        max: Math.max(...valores),
-        medio: valores.reduce((s, v) => s + v, 0) / valores.length,
-        origem: 'mercados', qtdMercados: valores.length, precosMercados
-      };
-    }
-    const norm = normalizar(nome);
-    if (BASE_PRECOS[norm]) return { ...BASE_PRECOS[norm], origem: 'base', precosMercados: {} };
-    for (const chave in BASE_PRECOS) {
-      if (norm.includes(chave) || chave.includes(norm)) {
-        return { ...BASE_PRECOS[chave], origem: 'base', precosMercados: {} };
-      }
-    }
-    return null;
+  function limparTudo() {
+    fecharMenu();
+    if (itens.length === 0) { alert('A lista já está vazia.'); return; }
+    if (!confirm(`Tem certeza que deseja remover todos os ${itens.length} item(ns) da lista?`)) return;
+    itens = [];
+    editandoId = null;
+    salvar();
+    renderizar();
   }
 
-  // ===== LISTA =====
+  // ===== PERSISTÊNCIA =====
   function carregar() {
     const salvo = localStorage.getItem('listaCompras');
     if (salvo) {
       try {
         itens = JSON.parse(salvo);
-        // garante campo comprado
-        itens = itens.map(i => ({ ...i, comprado: !!i.comprado }));
+        itens = itens.map(i => ({
+          id: i.id,
+          nome: i.nome,
+          quantidade: Number(i.quantidade) > 0 ? Number(i.quantidade) : 1,
+          valor: Number(i.valor) || 0,
+          comprado: !!i.comprado
+        }));
       } catch(e) { itens = []; }
     }
+    rodapePDF = localStorage.getItem('rodapePDF') || '';
   }
   function salvar() { localStorage.setItem('listaCompras', JSON.stringify(itens)); }
 
+  // ===== AÇÕES =====
   function adicionar() {
     const nome = document.getElementById('produto').value.trim();
+    const qtd = parseInt(document.getElementById('quantidade').value, 10);
     const valor = parseFloat(document.getElementById('valor').value);
     if (!nome) { alert('Digite o nome do produto!'); return; }
+    if (isNaN(qtd) || qtd < 1) { alert('Digite uma quantidade válida (mínimo 1)!'); return; }
     if (isNaN(valor) || valor < 0) { alert('Digite um valor válido!'); return; }
-
-    itens.push({ id: Date.now(), nome, valor, comprado: false });
+    itens.push({ id: Date.now(), nome, quantidade: qtd, valor, comprado: false });
     document.getElementById('produto').value = '';
+    document.getElementById('quantidade').value = '1';
     document.getElementById('valor').value = '';
     document.getElementById('produto').focus();
-
     salvar();
     renderizar();
-    limparAnalise();
   }
 
   function remover(id) {
+    if (!confirm('Remover este produto da lista?')) return;
     itens = itens.filter(i => i.id !== id);
+    if (editandoId === id) editandoId = null;
     salvar();
     renderizar();
-    limparAnalise();
   }
 
   function toggleComprado(id, checked) {
@@ -739,288 +579,168 @@
     renderizar();
   }
 
-  function limparAnalise() {
-    analiseAtual = null;
-    const box = document.getElementById('analise-box');
-    box.classList.remove('ativa');
-    box.innerHTML = '';
-    document.getElementById('resumo-vazio').style.display = 'block';
+  // ===== EDIÇÃO INLINE =====
+  function iniciarEdicao(id) { editandoId = id; renderizar(); }
+  function cancelarEdicao() { editandoId = null; renderizar(); }
+
+  function salvarEdicao(id) {
+    const item = itens.find(i => i.id === id);
+    if (!item) return;
+    const inputNome = document.getElementById('edit-nome-' + id);
+    const inputQtd = document.getElementById('edit-qtd-' + id);
+    const inputValor = document.getElementById('edit-valor-' + id);
+    const nome = inputNome.value.trim();
+    const qtd = parseInt(inputQtd.value, 10);
+    const valor = parseFloat(inputValor.value);
+    if (!nome) { alert('Digite o nome do produto!'); return; }
+    if (isNaN(qtd) || qtd < 1) { alert('Digite uma quantidade válida (mínimo 1)!'); return; }
+    if (isNaN(valor) || valor < 0) { alert('Digite um valor válido!'); return; }
+    item.nome = nome; item.quantidade = qtd; item.valor = valor;
+    editandoId = null;
+    salvar();
+    renderizar();
   }
 
-  // ===== TABELA COM MERCADOS =====
-  function renderizarTabelaComMercados() {
+  // ===== TABELA =====
+  function renderizarTabela() {
     const thead = document.getElementById('cabecalho-tabela');
     const tbody = document.getElementById('corpo-tabela');
 
-    let thHTML = '<tr>';
-    thHTML += '<th style="width:44px">✓</th>';
-    thHTML += '<th>Produto</th>';
-    thHTML += '<th style="text-align:right">Seu valor</th>';
-    mercados.forEach(m => {
-      thHTML += `<th class="mercado-col" style="text-align:right">${m.nome}</th>`;
-    });
-    thHTML += '<th style="text-align:center">Status</th>';
-    thHTML += '<th></th>';
-    thHTML += '</tr>';
-    thead.innerHTML = thHTML;
+    thead.innerHTML = `
+      <tr>
+        <th class="col-check" style="text-align:center">✓</th>
+        <th class="col-produto">Produto</th>
+        <th class="col-qtd" style="text-align:center">Qtd</th>
+        <th class="col-valor" style="text-align:right">Valor unit.</th>
+        <th class="col-subtotal" style="text-align:right">Subtotal</th>
+        <th class="col-acoes"></th>
+      </tr>`;
 
     tbody.innerHTML = '';
-
     if (itens.length === 0) {
-      const colspan = 5 + mercados.length;
-      tbody.innerHTML = `<tr><td colspan="${colspan}" class="vazio">Nenhum item adicionado ainda.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="vazio">Nenhum item adicionado ainda.</td></tr>`;
       return;
     }
 
     itens.forEach(item => {
-      const precosMercados = precosDoProdutoEmMercados(item.nome);
-      const valores = Object.values(precosMercados);
-      const menor = valores.length > 0 ? Math.min(...valores) : null;
-      const ref = buscarReferencia(item.nome);
-
-      let statusClasse = 'ok';
-      let statusLabel = '⚡ Na média';
-      let seuPrecoClasse = '';
-      if (ref) {
-        if (item.valor > ref.max) { statusClasse = 'caro'; statusLabel = '⚠️ Acima do máx'; seuPrecoClasse = 'caro'; }
-        else if (item.valor < ref.min) { statusClasse = 'bom'; statusLabel = '✅ Abaixo do mín'; seuPrecoClasse = 'bom'; }
-        else if (item.valor <= ref.medio) { statusClasse = 'bom'; statusLabel = '👍 Bom preço'; seuPrecoClasse = 'bom'; }
-        else { statusClasse = 'ok'; statusLabel = '⚡ Na média'; seuPrecoClasse = 'ok'; }
-      } else {
-        statusClasse = 'ok'; statusLabel = 'Sem referência';
-      }
-
       const tr = document.createElement('tr');
       if (item.comprado) tr.classList.add('comprado');
+      const emEdicao = editandoId === item.id;
 
-      // Checkbox
-      let cells = `<td class="check">
+      if (emEdicao) {
+        let cells = `<td class="check col-check">
+          <input type="checkbox" class="chk" ${item.comprado ? 'checked' : ''}
+            onchange="toggleComprado(${item.id}, this.checked)">
+        </td>`;
+        cells += `<td class="produto col-produto"><input type="text" class="edit-input" id="edit-nome-${item.id}" value="${escapeHTML(item.nome)}" autocomplete="off"></td>`;
+        cells += `<td class="qtd col-qtd"><input type="number" class="edit-input qtd-edit" id="edit-qtd-${item.id}" value="${item.quantidade}" step="1" min="1"></td>`;
+        cells += `<td class="valor col-valor"><input type="number" class="edit-input valor-edit" id="edit-valor-${item.id}" value="${item.valor.toFixed(2)}" step="0.01" min="0"></td>`;
+        cells += `<td class="valor col-subtotal" id="edit-subtotal-${item.id}">${fmt(item.quantidade * item.valor)}</td>`;
+        cells += `<td class="acoes col-acoes"><div class="edit-acoes">
+          <button class="btn-acao btn-salvar-edicao" onclick="salvarEdicao(${item.id})" title="Salvar">✓</button>
+          <button class="btn-acao btn-cancelar-edicao" onclick="cancelarEdicao()" title="Cancelar">✕</button>
+        </div></td>`;
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+
+        const qtdEl = document.getElementById('edit-qtd-' + item.id);
+        const valorEl = document.getElementById('edit-valor-' + item.id);
+        const subEl = document.getElementById('edit-subtotal-' + item.id);
+        const atualizarSub = () => {
+          const q = parseInt(qtdEl.value, 10) || 0;
+          const v = parseFloat(valorEl.value) || 0;
+          subEl.textContent = fmt(q * v);
+        };
+        qtdEl.addEventListener('input', atualizarSub);
+        valorEl.addEventListener('input', atualizarSub);
+        return;
+      }
+
+      let cells = `<td class="check col-check">
         <input type="checkbox" class="chk" ${item.comprado ? 'checked' : ''}
           onchange="toggleComprado(${item.id}, this.checked)">
       </td>`;
-
-      // Produto
-      cells += `<td>${item.nome}</td>`;
-
-      // Seu valor
-      cells += `<td class="valor seu-preco ${seuPrecoClasse}">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
-
-      // Mercados
-      mercados.forEach(m => {
-        const precoMercado = precosMercados[m.id];
-        if (precoMercado === undefined) {
-          cells += `<td class="mercado-valor"><span class="sem-preco">—</span></td>`;
-        } else {
-          const ehMaisBarato = menor !== null && precoMercado === menor;
-          const classe = ehMaisBarato ? 'mercado-valor mais-barato' : 'mercado-valor';
-          cells += `<td class="${classe}" style="text-align:right">R$ ${precoMercado.toFixed(2).replace('.', ',')}</td>`;
-        }
-      });
-
-      cells += `<td style="text-align:center"><span class="badge ${statusClasse}">${statusLabel}</span></td>`;
-      cells += `<td class="acoes"><button class="btn-remover" onclick="remover(${item.id})">✕</button></td>`;
-
+      cells += `<td class="produto col-produto">${escapeHTML(item.nome)}</td>`;
+      cells += `<td class="qtd col-qtd">${item.quantidade}</td>`;
+      cells += `<td class="valor col-valor">${fmt(item.valor)}</td>`;
+      cells += `<td class="valor col-subtotal">${fmt(subtotal(item))}</td>`;
+      cells += `<td class="acoes col-acoes">
+        <button class="btn-acao btn-editar" onclick="iniciarEdicao(${item.id})" title="Editar">✏️</button>
+        <button class="btn-acao btn-remover" onclick="remover(${item.id})" title="Remover">✕</button>
+      </td>`;
       tr.innerHTML = cells;
       tbody.appendChild(tr);
     });
   }
 
-  // ===== TOTAIS / PAINEL INFERIOR =====
+  // ===== TOTAIS =====
   function atualizarTotais() {
-    const totalGeral = itens.reduce((s, i) => s + i.valor, 0);
+    const totalGeral = itens.reduce((s, i) => s + subtotal(i), 0);
     const comprados = itens.filter(i => i.comprado);
     const faltam = itens.filter(i => !i.comprado);
+    const valorComprado = comprados.reduce((s, i) => s + subtotal(i), 0);
+    const valorFalta = faltam.reduce((s, i) => s + subtotal(i), 0);
 
-    const valorComprado = comprados.reduce((s, i) => s + i.valor, 0);
-    const valorFalta = faltam.reduce((s, i) => s + i.valor, 0);
-
-    document.getElementById('valor-comprado').textContent = 'R$ ' + valorComprado.toFixed(2).replace('.', ',');
+    document.getElementById('valor-comprado').textContent = fmt(valorComprado);
     document.getElementById('qtd-comprado').textContent = comprados.length + ' item(ns)';
-
-    document.getElementById('valor-falta').textContent = 'R$ ' + valorFalta.toFixed(2).replace('.', ',');
+    document.getElementById('valor-falta').textContent = fmt(valorFalta);
     document.getElementById('qtd-falta').textContent = faltam.length + ' item(ns)';
-
-    document.getElementById('total-geral').textContent = 'R$ ' + totalGeral.toFixed(2).replace('.', ',');
+    document.getElementById('total-geral').textContent = fmt(totalGeral);
     document.getElementById('qtd-total').textContent = itens.length + ' item(ns)';
-
-    document.getElementById('contador-itens').textContent = itens.length;
   }
 
   function renderizar() {
-    renderizarTabelaComMercados();
+    renderizarTabela();
     atualizarTotais();
-
-    const habilitar = itens.length > 0;
-    document.getElementById('btn-pdf').disabled = !habilitar;
-    document.getElementById('btn-analisar').disabled = !habilitar;
+    document.getElementById('btn-pdf').disabled = itens.length === 0;
   }
 
-  // ===== ANÁLISE =====
-  function analisarPrecos() {
-    if (itens.length === 0) return;
-
-    const box = document.getElementById('analise-box');
-    let html = '<h3>📊 Resumo da análise (comparação com mercados)</h3>';
-    let totalAtual = 0;
-    let totalMelhorMercado = 0;
-    let encontrados = 0;
-    let semRef = 0;
-    const detalhes = [];
-    const vencedores = {};
-
-    itens.forEach(item => {
-      totalAtual += item.valor;
-      const precosMercados = precosDoProdutoEmMercados(item.nome);
-      const valores = Object.values(precosMercados);
-
-      if (valores.length > 0) {
-        encontrados++;
-        const menor = Math.min(...valores);
-        totalMelhorMercado += menor;
-        Object.keys(precosMercados).forEach(mId => {
-          if (precosMercados[mId] === menor) vencedores[mId] = (vencedores[mId] || 0) + 1;
-        });
-        detalhes.push({ nome: item.nome, valor: item.valor, menor, precosMercados, ref: buscarReferencia(item.nome) });
-      } else {
-        semRef++;
-        totalMelhorMercado += item.valor;
-        detalhes.push({ nome: item.nome, valor: item.valor, menor: null, precosMercados: {}, ref: buscarReferencia(item.nome) });
-      }
-    });
-
-    let rankingHTML = '';
-    const ranking = Object.keys(vencedores)
-      .map(mId => {
-        const m = mercados.find(x => x.id == mId);
-        return { nome: m ? m.nome : '?', qtd: vencedores[mId] };
-      })
-      .sort((a, b) => b.qtd - a.qtd);
-
-    if (ranking.length > 0) {
-      rankingHTML = '<div style="margin-top:15px"><strong>🏆 Mercados mais baratos:</strong><br>';
-      ranking.forEach((r, i) => {
-        rankingHTML += `<span class="badge bom" style="margin:3px 4px 3px 0">${i + 1}º ${r.nome} — ${r.qtd} item(ns)</span>`;
-      });
-      rankingHTML += '</div>';
-    }
-
-    const economia = totalAtual - totalMelhorMercado;
-    let resumo = `
-      <div class="analise-resumo">
-        Total da sua lista: R$ ${totalAtual.toFixed(2).replace('.', ',')}<br>
-        Se você comprasse cada item no mercado mais barato: R$ ${totalMelhorMercado.toFixed(2).replace('.', ',')}<br>
-        ${economia > 0
-          ? `💰 Você poderia economizar R$ ${economia.toFixed(2).replace('.', ',')} comprando nos mercados mais baratos.`
-          : '✅ Sua lista já está no melhor preço possível (ou sem referências).'}
-        ${semRef > 0 ? `<br><small>${semRef} item(ns) sem preço cadastrado em mercados.</small>` : ''}
-      </div>`;
-
-    html += resumo + rankingHTML;
-    box.innerHTML = html;
-    box.classList.add('ativa');
-    document.getElementById('resumo-vazio').style.display = 'none';
-
-    analiseAtual = { detalhes, totalAtual, totalMelhorMercado, economia, encontrados, semRef };
-  }
-
+  // Atalhos Enter
   document.getElementById('valor').addEventListener('keypress', e => { if (e.key === 'Enter') adicionar(); });
-  document.getElementById('produto').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('valor').focus(); });
+  document.getElementById('quantidade').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('valor').focus(); });
+  document.getElementById('produto').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('quantidade').focus(); });
 
   // ===== PDF =====
   async function gerarPDF() {
     if (itens.length === 0) return;
-
-    const total = itens.reduce((s, i) => s + i.valor, 0);
+    const total = itens.reduce((s, i) => s + subtotal(i), 0);
     const dataAtual = new Date().toLocaleDateString('pt-BR', {
-      day: '2-digit', month: '2-digit', year: 'numeric',
-      hour: '2-digit', minute: '2-digit'
+      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
     });
-
     const relatorio = document.getElementById('relatorio-pdf');
 
-    let thPDF = '<tr><th style="width:30px">✓</th><th style="width:25px">#</th><th>Produto</th>' +
-                '<th style="text-align:right">Seu valor</th>';
-    mercados.forEach(m => {
-      thPDF += `<th style="text-align:right;background:#16a085">${m.nome}</th>`;
-    });
-    thPDF += '<th>Status</th></tr>';
+    const thPDF = `<tr>
+      <th style="width:26px">✓</th>
+      <th style="width:22px">#</th>
+      <th>Produto</th>
+      <th style="text-align:center;width:50px">Qtd</th>
+      <th style="text-align:right;width:90px">Valor unit.</th>
+      <th style="text-align:right;width:90px">Subtotal</th>
+    </tr>`;
 
     let linhas = '';
     itens.forEach((item, i) => {
-      const precosMercados = precosDoProdutoEmMercados(item.nome);
-      const valores = Object.values(precosMercados);
-      const menor = valores.length > 0 ? Math.min(...valores) : null;
-      const ref = buscarReferencia(item.nome);
-
-      let statusLabel = 'Sem referência';
-      if (ref) {
-        if (item.valor > ref.max) statusLabel = '⚠️ Acima do máx';
-        else if (item.valor < ref.min) statusLabel = '✅ Abaixo do mín';
-        else if (item.valor <= ref.medio) statusLabel = '👍 Bom preço';
-        else statusLabel = '⚡ Na média';
-      }
-
       const mark = item.comprado ? '✅' : '☐';
-      let linha = `<tr><td style="text-align:center">${mark}</td><td>${i + 1}</td>
-        <td style="${item.comprado ? 'text-decoration:line-through;color:#999' : ''}">${item.nome}</td>
-        <td style="text-align:right">R$ ${item.valor.toFixed(2).replace('.', ',')}</td>`;
-
-      mercados.forEach(m => {
-        const preco = precosMercados[m.id];
-        if (preco === undefined) {
-          linha += `<td style="text-align:right;color:#bbb">—</td>`;
-        } else {
-          const ehMenor = menor !== null && preco === menor;
-          linha += `<td class="${ehMenor ? 'mais-barato-cell' : ''}"
-                        style="text-align:right">R$ ${preco.toFixed(2).replace('.', ',')}${ehMenor ? ' 🏆' : ''}</td>`;
-        }
-      });
-
-      linha += `<td>${statusLabel}</td></tr>`;
-      linhas += linha;
+      linhas += `<tr>
+        <td style="text-align:center">${mark}</td>
+        <td>${i + 1}</td>
+        <td style="${item.comprado ? 'text-decoration:line-through;color:#999' : ''}">${escapeHTML(item.nome)}</td>
+        <td style="text-align:center">${item.quantidade}</td>
+        <td style="text-align:right">${fmt(item.valor)}</td>
+        <td style="text-align:right">${fmt(subtotal(item))}</td>
+      </tr>`;
     });
 
-    // Totais no PDF
     const comprados = itens.filter(i => i.comprado);
     const faltam = itens.filter(i => !i.comprado);
-    const valorComprado = comprados.reduce((s, i) => s + i.valor, 0);
-    const valorFalta = faltam.reduce((s, i) => s + i.valor, 0);
+    const valorComprado = comprados.reduce((s, i) => s + subtotal(i), 0);
+    const valorFalta = faltam.reduce((s, i) => s + subtotal(i), 0);
 
-    let resumoHTML = '';
-    if (analiseAtual) {
-      const ranking = {};
-      analiseAtual.detalhes.forEach(d => {
-        if (d.menor === null) return;
-        Object.keys(d.precosMercados).forEach(mId => {
-          if (d.precosMercados[mId] === d.menor) ranking[mId] = (ranking[mId] || 0) + 1;
-        });
-      });
-      const rankingArr = Object.keys(ranking)
-        .map(mId => {
-          const m = mercados.find(x => x.id == mId);
-          return { nome: m ? m.nome : '?', qtd: ranking[mId] };
-        })
-        .sort((a, b) => b.qtd - a.qtd);
-
-      let rankHTML = '';
-      rankingArr.forEach((r, i) => {
-        rankHTML += `<p style="margin:3px 0">${i + 1}º ${r.nome} — mais barato em ${r.qtd} item(ns)</p>`;
-      });
-
-      const economia = analiseAtual.economia;
-      resumoHTML = `
-        <div style="margin-top:25px;padding:15px;border:2px solid #f39c12;border-radius:8px;background:#fffdf5">
-          <h3 style="color:#d68910;margin-bottom:10px">📊 Resumo da análise</h3>
-          <p style="margin:4px 0"><strong>Total da sua lista:</strong> R$ ${analiseAtual.totalAtual.toFixed(2).replace('.', ',')}</p>
-          <p style="margin:4px 0"><strong>Comprando nos mais baratos:</strong> R$ ${analiseAtual.totalMelhorMercado.toFixed(2).replace('.', ',')}</p>
-          <p style="margin:4px 0;color:${economia > 0 ? '#1e8449' : '#666'}">
-            ${economia > 0
-              ? `💰 Economia possível: R$ ${economia.toFixed(2).replace('.', ',')}`
-              : '✅ Você já está no melhor preço possível'}
-          </p>
-          ${rankHTML ? `<div style="margin-top:10px"><strong>🏆 Ranking de mercados:</strong>${rankHTML}</div>` : ''}
-        </div>`;
-    }
+    const rodapeHTML = rodapePDF
+      ? `<p style="text-align:center;color:#888;font-size:0.7rem;margin-top:22px;font-style:italic">
+           ${escapeHTML(rodapePDF)}
+         </p>`
+      : '';
 
     relatorio.innerHTML = `
       <h2>🛒 Lista de Compras</h2>
@@ -1029,29 +749,27 @@
         <thead>${thPDF}</thead>
         <tbody>${linhas}</tbody>
       </table>
-
       <div style="margin-top:20px;display:flex;gap:12px">
         <div style="flex:1;padding:12px;border-radius:8px;background:#e0ffe6;color:#1e8449;text-align:center">
           <div style="font-size:0.75rem;text-transform:uppercase">✅ Já comprado</div>
-          <div style="font-size:1.2rem;font-weight:bold">R$ ${valorComprado.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:1.2rem;font-weight:bold">${fmt(valorComprado)}</div>
           <div style="font-size:0.75rem">${comprados.length} item(ns)</div>
         </div>
         <div style="flex:1;padding:12px;border-radius:8px;background:#fff4d6;color:#b9770e;text-align:center">
           <div style="font-size:0.75rem;text-transform:uppercase">🕒 Falta comprar</div>
-          <div style="font-size:1.2rem;font-weight:bold">R$ ${valorFalta.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:1.2rem;font-weight:bold">${fmt(valorFalta)}</div>
           <div style="font-size:0.75rem">${faltam.length} item(ns)</div>
         </div>
         <div style="flex:1;padding:12px;border-radius:8px;background:#eef2ff;color:#4a5bd8;text-align:center">
           <div style="font-size:0.75rem;text-transform:uppercase">💰 Total geral</div>
-          <div style="font-size:1.2rem;font-weight:bold">R$ ${total.toFixed(2).replace('.', ',')}</div>
+          <div style="font-size:1.2rem;font-weight:bold">${fmt(total)}</div>
           <div style="font-size:0.75rem">${itens.length} item(ns)</div>
         </div>
       </div>
-
-      ${resumoHTML}
       <p style="text-align:center;color:#999;font-size:0.8rem;margin-top:30px">
-        ${itens.length} item(ns) na lista • ${mercados.length} mercado(s) cadastrado(s)
+        ${itens.length} item(ns) na lista
       </p>
+      ${rodapeHTML}
     `;
 
     const canvas = await html2canvas(relatorio, { scale: 2, backgroundColor: '#ffffff' });
@@ -1086,12 +804,10 @@
         if (alturaRestante > 0) pdf.addPage();
       }
     }
-
     pdf.save(`lista-compras-${new Date().toISOString().slice(0,10)}.pdf`);
   }
 
   carregar();
-  carregarMercados();
   renderizar();
 </script>
 </body>
