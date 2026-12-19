@@ -26,151 +26,97 @@
     height: fit-content;
   }
 
-  /* ===== CABEÇALHO ===== */
+  /* CABEÇALHO */
   .cabecalho {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 22px;
+    margin-bottom: 18px;
     gap: 10px;
   }
-  h1 {
-    color: #764ba2;
-    font-size: 1.7rem;
-    margin: 0;
-    line-height: 1.1;
-  }
+  h1 { color: #764ba2; font-size: 1.7rem; margin: 0; line-height: 1.1; }
   .menu-wrap { position: relative; flex-shrink: 0; }
   .btn-menu {
-    background: #f7f4fb;
-    border: 1px solid #eee;
-    color: #764ba2;
-    cursor: pointer;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    line-height: 1;
-    font-weight: bold;
-    transition: background 0.2s, transform 0.1s;
-    user-select: none;
+    background: #f7f4fb; border: 1px solid #eee; color: #764ba2;
+    cursor: pointer; width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; line-height: 1; font-weight: bold;
+    transition: background 0.2s, transform 0.1s; user-select: none;
   }
   .btn-menu:hover { background: #efe9f7; }
   .btn-menu:active { transform: scale(0.95); }
 
   .menu-dropdown {
-    position: absolute;
-    right: 0;
-    top: 52px;
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 12px 36px rgba(0,0,0,0.18);
-    min-width: 260px;
-    padding: 8px;
-    display: none;
-    z-index: 1000;
-    border: 1px solid #eee;
-    animation: menuIn 0.15s ease-out;
+    position: absolute; right: 0; top: 52px; background: #fff;
+    border-radius: 14px; box-shadow: 0 12px 36px rgba(0,0,0,0.18);
+    min-width: 260px; padding: 8px; display: none; z-index: 1000;
+    border: 1px solid #eee; animation: menuIn 0.15s ease-out;
   }
-  @keyframes menuIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
   .menu-dropdown.aberto { display: block; }
   .menu-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 12px 14px;
-    background: none;
-    border: none;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    color: #333;
-    cursor: pointer;
-    text-align: left;
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px 14px; background: none; border: none; border-radius: 10px;
+    font-size: 0.95rem; color: #333; cursor: pointer; text-align: left;
     transition: background 0.15s;
   }
   .menu-item:hover { background: #f7f4fb; }
   .menu-item .icone { font-size: 1.15rem; width: 22px; text-align: center; }
   .menu-divisor { height: 1px; background: #eee; margin: 6px 8px; }
 
+  /* ABAS */
+  .abas { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 2px solid #eee; }
+  .aba {
+    flex: 1; padding: 12px 8px; background: none; border: none;
+    border-bottom: 3px solid transparent; font-size: 0.95rem; font-weight: bold;
+    color: #999; cursor: pointer; transition: color 0.2s, border 0.2s;
+    margin-bottom: -2px; white-space: nowrap;
+  }
+  .aba:hover { color: #764ba2; }
+  .aba.ativa { color: #764ba2; border-bottom-color: #764ba2; }
+  .painel { display: none; }
+  .painel.ativo { display: block; }
+
   /* FORM */
   .form {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 25px;
-    flex-wrap: wrap;
-    background: #faf8fd;
-    padding: 14px;
-    border-radius: 14px;
-    border: 1px solid #f0ebf8;
+    display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;
+    background: #faf8fd; padding: 14px; border-radius: 14px; border: 1px solid #f0ebf8;
   }
   .form input {
-    flex: 1; min-width: 110px;
-    padding: 12px 15px;
-    border: 2px solid #e6e0f0;
-    border-radius: 10px;
-    font-size: 1rem;
-    transition: border 0.2s, box-shadow 0.2s;
-    background: #fff;
+    flex: 1; min-width: 110px; padding: 12px 15px; border: 2px solid #e6e0f0;
+    border-radius: 10px; font-size: 1rem; transition: border 0.2s, box-shadow 0.2s; background: #fff;
   }
-  .form input:focus {
-    outline: none;
-    border-color: #764ba2;
-    box-shadow: 0 0 0 3px rgba(118,75,162,0.12);
-  }
+  .form input:focus { outline: none; border-color: #764ba2; box-shadow: 0 0 0 3px rgba(118,75,162,0.12); }
   .form input#quantidade { max-width: 90px; flex: 0 0 90px; }
   .form button {
-    padding: 12px 26px;
-    background: linear-gradient(135deg, #764ba2, #5a3680);
-    color: #fff; border: none;
-    border-radius: 10px;
-    font-size: 1rem; font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.2s;
+    padding: 12px 26px; background: linear-gradient(135deg, #764ba2, #5a3680);
+    color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold;
+    cursor: pointer; transition: transform 0.1s, box-shadow 0.2s;
     box-shadow: 0 4px 12px rgba(118,75,162,0.3);
   }
   .form button:hover { box-shadow: 0 6px 16px rgba(118,75,162,0.4); }
   .form button:active { transform: scale(0.97); }
 
-  /* ===== TABELA SEM SCROLL ===== */
+  /* TABELA */
   .tabela-wrap { margin-bottom: 22px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-  }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th, td {
-    padding: 12px 8px;
-    text-align: left;
-    border-bottom: 1px solid #f0f0f0;
-    vertical-align: middle;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding: 12px 8px; text-align: left; border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle; overflow: hidden; text-overflow: ellipsis;
   }
   th {
-    background: #f7f4fb; color: #764ba2;
-    font-size: 0.72rem;
-    text-transform: uppercase; letter-spacing: 0.4px;
-    font-weight: 700; white-space: nowrap;
+    background: #f7f4fb; color: #764ba2; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.4px; font-weight: 700; white-space: nowrap;
   }
   th:first-child { border-radius: 10px 0 0 10px; }
   th:last-child { border-radius: 0 10px 10px 0; }
-
   td.valor { text-align: right; white-space: nowrap; }
   td.qtd { text-align: center; white-space: nowrap; }
   td.acoes { text-align: center; }
   td.check { text-align: center; }
   td.produto { white-space: nowrap; }
-
-  /* Larguras fixas para a tabela caber sempre */
   .col-check { width: 40px; }
-  .col-produto { width: auto; }  /* ocupa o restante */
+  .col-produto { width: auto; }
   .col-qtd { width: 52px; }
   .col-valor { width: 92px; }
   .col-subtotal { width: 100px; }
@@ -182,10 +128,8 @@
   tr.comprado td.valor { text-decoration: line-through; }
 
   .btn-acao {
-    border: none; border-radius: 8px; width: 30px; height: 30px;
-    cursor: pointer; font-size: 0.85rem;
-    transition: background 0.2s, transform 0.1s;
-    margin: 0 1px;
+    border: none; border-radius: 8px; width: 30px; height: 30px; cursor: pointer;
+    font-size: 0.85rem; transition: background 0.2s, transform 0.1s; margin: 0 1px;
     display: inline-flex; align-items: center; justify-content: center;
   }
   .btn-acao:active { transform: scale(0.95); }
@@ -209,17 +153,12 @@
 
   .vazio { text-align: center; color: #aaa; padding: 24px; font-style: italic; }
 
-  /* PAINEL INFERIOR - 3 cards lado a lado, sem scroll */
+  /* PAINEL INFERIOR */
   .painel-inferior {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 22px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px; margin-bottom: 22px;
   }
-  .card-total {
-    border-radius: 14px; padding: 14px 10px; text-align: center; min-width: 0;
-    transition: transform 0.15s;
-  }
+  .card-total { border-radius: 14px; padding: 14px 10px; text-align: center; min-width: 0; transition: transform 0.15s; }
   .card-total:hover { transform: translateY(-2px); }
   .card-total .titulo {
     font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px;
@@ -236,16 +175,93 @@
   .card-total-geral { background: #eef2ff; color: #4a5bd8; border: 2px solid #c3ccff; }
 
   .btn-pdf {
-    width: 100%; padding: 15px;
-    background: linear-gradient(135deg, #27ae60, #1e8449);
-    color: #fff; border: none; border-radius: 12px;
-    font-size: 1.05rem; font-weight: bold; cursor: pointer;
-    transition: transform 0.1s, box-shadow 0.2s;
+    width: 100%; padding: 15px; background: linear-gradient(135deg, #27ae60, #1e8449);
+    color: #fff; border: none; border-radius: 12px; font-size: 1.05rem; font-weight: bold;
+    cursor: pointer; transition: transform 0.1s, box-shadow 0.2s;
     box-shadow: 0 6px 16px rgba(39,174,96,0.28);
   }
   .btn-pdf:hover { box-shadow: 0 8px 20px rgba(39,174,96,0.38); }
   .btn-pdf:active { transform: scale(0.98); }
   .btn-pdf:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+
+  /* COMPARAR PREÇOS */
+  .mercado-add {
+    display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap;
+    background: #f4fbf9; padding: 14px; border-radius: 14px; border: 1px solid #cfeee6;
+  }
+  .mercado-add input {
+    flex: 1; min-width: 160px; padding: 12px 15px;
+    border: 2px solid #cfeee6; border-radius: 10px; font-size: 1rem; background: #fff;
+  }
+  .mercado-add input:focus { outline: none; border-color: #16a085; box-shadow: 0 0 0 3px rgba(22,160,133,0.12); }
+  .mercado-add button {
+    padding: 12px 22px; background: linear-gradient(135deg, #16a085, #117a65);
+    color: #fff; border: none; border-radius: 10px; font-size: 1rem; font-weight: bold;
+    cursor: pointer; transition: transform 0.1s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(22,160,133,0.3);
+  }
+  .mercado-add button:active { transform: scale(0.97); }
+
+  .comparacao-wrap { margin-bottom: 22px; }
+  .tabela-comparacao { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .tabela-comparacao th, .tabela-comparacao td {
+    padding: 10px 6px; border-bottom: 1px solid #f0f0f0; vertical-align: middle;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .tabela-comparacao th {
+    background: #eaf7f3; color: #117a65; font-size: 0.72rem;
+    text-transform: uppercase; letter-spacing: 0.3px; font-weight: 700;
+    white-space: nowrap; text-align: center;
+  }
+  .tabela-comparacao th.col-prod { text-align: left; }
+  .tabela-comparacao th:first-child { border-radius: 10px 0 0 10px; }
+  .tabela-comparacao th:last-child { border-radius: 0 10px 10px 0; }
+  .tabela-comparacao td.prod { white-space: nowrap; font-weight: 600; color: #333; text-align: left; }
+  .tabela-comparacao td.preco-cell { text-align: center; padding: 6px 4px; }
+  .tabela-comparacao input.preco-input {
+    width: 100%; max-width: 92px; padding: 6px 6px; border: 2px solid #e6e0f0;
+    border-radius: 8px; font-size: 0.85rem; text-align: right; background: #fff;
+    transition: border 0.2s;
+  }
+  .tabela-comparacao input.preco-input:focus {
+    outline: none; border-color: #16a085; box-shadow: 0 0 0 2px rgba(22,160,133,0.15);
+  }
+  .tabela-comparacao input.preco-input.mais-barato {
+    background: #d4f7e4; border-color: #1e8449; color: #1e8449; font-weight: bold;
+  }
+  .tabela-comparacao .btn-remover-mercado-col {
+    background: #ffe0e0; color: #d63031; border: none; border-radius: 6px;
+    width: 26px; height: 26px; cursor: pointer; font-size: 0.8rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-left: 4px; transition: background 0.2s;
+  }
+  .tabela-comparacao .btn-remover-mercado-col:hover { background: #ffcccc; }
+
+  .tabela-comparacao tfoot td {
+    background: #f7f4fb; font-weight: bold; color: #764ba2; padding: 12px 6px;
+    border-bottom: none;
+  }
+  .tabela-comparacao tfoot td.prod { color: #764ba2; }
+  .tabela-comparacao tfoot td.total-cell { text-align: center; font-size: 0.95rem; }
+
+  .resumo-comparacao {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px; margin-top: 16px;
+  }
+  .resumo-card { border-radius: 14px; padding: 14px 10px; text-align: center; min-width: 0; }
+  .resumo-card .titulo {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 6px; opacity: 0.9; font-weight: 700;
+  }
+  .resumo-card .valor { font-size: 1.2rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .resumo-card .sub { font-size: 0.7rem; margin-top: 4px; opacity: 0.85; }
+  .resumo-soma-todos { background: #eef2ff; color: #4a5bd8; border: 2px solid #c3ccff; }
+  .resumo-mais-barato { background: #e0ffe6; color: #1e8449; border: 2px solid #a8e6b8; }
+
+  .msg-sem-mercados {
+    text-align: center; color: #aaa; padding: 24px; font-style: italic;
+    background: #faf8fd; border-radius: 12px; border: 1px dashed #e6e0f0;
+  }
 
   /* Relatório PDF */
   #relatorio-pdf {
@@ -259,23 +275,21 @@
     padding: 8px 6px; border-bottom: 1px solid #ddd; text-align: left; font-size: 0.85rem;
   }
   #relatorio-pdf th { background: #764ba2; color: #fff; }
+  #relatorio-pdf .mais-barato-pdf { background: #d4f7e4; color: #1e8449; font-weight: bold; text-align: center; }
 
-  /* ===== RESPONSIVO (sem scroll) ===== */
   @media (max-width: 560px) {
     .app { padding: 20px; border-radius: 14px; }
     h1 { font-size: 1.4rem; }
     .painel-inferior { grid-template-columns: 1fr; }
     .card-total .valor { font-size: 1.4rem; }
-    .card-total .titulo { font-size: 0.72rem; }
-
-    /* Na tabela: esconde Qtd e Subtotal em telas muito pequenas,
-       mantendo o essencial (check, produto, valor unit., ações) */
+    .resumo-comparacao { grid-template-columns: 1fr; }
     .col-qtd { display: none; }
     .col-subtotal { display: none; }
     .col-valor { width: 80px; }
     .col-acoes { width: 72px; }
     .btn-acao { width: 28px; height: 28px; font-size: 0.8rem; }
     th, td { padding: 10px 6px; font-size: 0.88rem; }
+    .aba { font-size: 0.85rem; padding: 10px 4px; }
   }
   @media (max-width: 400px) {
     .app { padding: 16px; }
@@ -314,42 +328,64 @@
     <input type="file" id="input-arquivo" accept=".json,application/json" style="display:none" onchange="importarJSON(event)">
   </div>
 
-  <div class="form">
-    <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
-    <input type="number" id="quantidade" placeholder="Qtd" step="1" min="1" value="1">
-    <input type="number" id="valor" placeholder="Valor unit. (R$)" step="0.01" min="0">
-    <button onclick="adicionar()">Adicionar</button>
+  <!-- ABAS -->
+  <div class="abas">
+    <button class="aba ativa" onclick="trocarAba('lista', this)">🛒 Lista</button>
+    <button class="aba" onclick="trocarAba('comparar', this)">💲 Comparar preços</button>
   </div>
 
-  <!-- TABELA SEM SCROLL -->
-  <div class="tabela-wrap">
-    <table id="tabela">
-      <thead id="cabecalho-tabela"></thead>
-      <tbody id="corpo-tabela"></tbody>
-    </table>
+  <!-- PAINEL LISTA -->
+  <div class="painel ativo" id="painel-lista">
+    <div class="form">
+      <input type="text" id="produto" placeholder="Nome do produto" autocomplete="off">
+      <input type="number" id="quantidade" placeholder="Qtd" step="1" min="1" value="1">
+      <input type="number" id="valor" placeholder="Valor unit. (R$)" step="0.01" min="0">
+      <button onclick="adicionar()">Adicionar</button>
+    </div>
+
+    <div class="tabela-wrap">
+      <table id="tabela">
+        <thead id="cabecalho-tabela"></thead>
+        <tbody id="corpo-tabela"></tbody>
+      </table>
+    </div>
+
+    <div class="painel-inferior">
+      <div class="card-total card-comprado">
+        <div class="titulo">✅ Já comprado</div>
+        <div class="valor" id="valor-comprado">R$ 0,00</div>
+        <div class="qtd" id="qtd-comprado">0 item(ns)</div>
+      </div>
+      <div class="card-total card-falta">
+        <div class="titulo">🕒 Falta comprar</div>
+        <div class="valor" id="valor-falta">R$ 0,00</div>
+        <div class="qtd" id="qtd-falta">0 item(ns)</div>
+      </div>
+      <div class="card-total card-total-geral">
+        <div class="titulo">💰 Total geral</div>
+        <div class="valor" id="total-geral">R$ 0,00</div>
+        <div class="qtd" id="qtd-total">0 item(ns)</div>
+      </div>
+    </div>
+
+    <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
+      📄 Gerar Lista em PDF
+    </button>
   </div>
 
-  <div class="painel-inferior">
-    <div class="card-total card-comprado">
-      <div class="titulo">✅ Já comprado</div>
-      <div class="valor" id="valor-comprado">R$ 0,00</div>
-      <div class="qtd" id="qtd-comprado">0 item(ns)</div>
+  <!-- PAINEL COMPARAR PREÇOS -->
+  <div class="painel" id="painel-comparar">
+    <div class="mercado-add">
+      <input type="text" id="nome-mercado" placeholder="Nome do mercado (ex: Atacadão)" autocomplete="off">
+      <button onclick="adicionarMercado()">➕ Adicionar mercado</button>
     </div>
-    <div class="card-total card-falta">
-      <div class="titulo">🕒 Falta comprar</div>
-      <div class="valor" id="valor-falta">R$ 0,00</div>
-      <div class="qtd" id="qtd-falta">0 item(ns)</div>
-    </div>
-    <div class="card-total card-total-geral">
-      <div class="titulo">💰 Total geral</div>
-      <div class="valor" id="total-geral">R$ 0,00</div>
-      <div class="qtd" id="qtd-total">0 item(ns)</div>
-    </div>
-  </div>
 
-  <button class="btn-pdf" id="btn-pdf" onclick="gerarPDF()" disabled>
-    📄 Gerar Lista em PDF
-  </button>
+    <div id="area-comparacao"></div>
+
+    <button class="btn-pdf" id="btn-pdf-comparacao" onclick="gerarPDFComparacao()" disabled style="margin-top:16px">
+      📄 Gerar PDF da comparação
+    </button>
+  </div>
 </div>
 
 <!-- MODAL: Frase/rodapé do PDF -->
@@ -377,11 +413,14 @@
 </div>
 
 <div id="relatorio-pdf"></div>
+<div id="relatorio-pdf-comparacao" style="position:absolute;left:-9999px;width:760px;background:#fff;padding:40px;font-family:Arial,sans-serif"></div>
 
 <script>
   let itens = [];
+  let mercados = [];
   let editandoId = null;
   let rodapePDF = '';
+  let abaAtual = 'lista';
 
   function fmt(v) { return 'R$ ' + v.toFixed(2).replace('.', ','); }
   function subtotal(item) { return item.quantidade * item.valor; }
@@ -400,31 +439,35 @@
     if (e) { e.stopPropagation(); e.preventDefault(); }
     document.getElementById('menu-dropdown').classList.toggle('aberto');
   }
-  function fecharMenu() {
-    document.getElementById('menu-dropdown').classList.remove('aberto');
-  }
+  function fecharMenu() { document.getElementById('menu-dropdown').classList.remove('aberto'); }
   document.addEventListener('click', (e) => {
     const dropdown = document.getElementById('menu-dropdown');
     const btn = document.getElementById('btn-menu');
     if (!dropdown || !btn) return;
-    if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
-      dropdown.classList.remove('aberto');
-    }
+    if (!dropdown.contains(e.target) && !btn.contains(e.target)) dropdown.classList.remove('aberto');
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { fecharMenu(); fecharRodape(); }
   });
 
-  // ===== RODAPÉ DO PDF =====
+  // ===== ABAS =====
+  function trocarAba(nome, btn) {
+    abaAtual = nome;
+    document.querySelectorAll('.aba').forEach(b => b.classList.remove('ativa'));
+    btn.classList.add('ativa');
+    document.querySelectorAll('.painel').forEach(p => p.classList.remove('ativo'));
+    document.getElementById('painel-' + nome).classList.add('ativo');
+    if (nome === 'comparar') renderizarComparacao();
+  }
+
+  // ===== RODAPÉ =====
   function abrirRodape() {
     fecharMenu();
     document.getElementById('input-rodape').value = rodapePDF;
     document.getElementById('modal-rodape').style.display = 'flex';
     setTimeout(() => document.getElementById('input-rodape').focus(), 50);
   }
-  function fecharRodape() {
-    document.getElementById('modal-rodape').style.display = 'none';
-  }
+  function fecharRodape() { document.getElementById('modal-rodape').style.display = 'none'; }
   function salvarRodape() {
     rodapePDF = document.getElementById('input-rodape').value.trim();
     localStorage.setItem('rodapePDF', rodapePDF);
@@ -438,19 +481,15 @@
   function exportarJSON() {
     fecharMenu();
     const dados = {
-      app: 'lista-compras',
-      versao: 1,
-      exportadoEm: new Date().toISOString(),
-      rodapePDF: rodapePDF,
-      itens: itens
+      app: 'lista-compras', versao: 2, exportadoEm: new Date().toISOString(),
+      rodapePDF: rodapePDF, itens: itens, mercados: mercados
     };
     const json = JSON.stringify(dados, null, 2);
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const dataArquivo = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = `lista-compras-${dataArquivo}.json`;
+    a.download = `lista-compras-${new Date().toISOString().slice(0,10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -488,15 +527,19 @@
             nome, quantidade, valor, comprado: !!raw.comprado
           });
         });
-
-        if (itensImportados.length === 0) {
-          alert('Nenhum item válido encontrado no arquivo.');
-          return;
-        }
+        if (itensImportados.length === 0) { alert('Nenhum item válido encontrado no arquivo.'); return; }
 
         if (dados && typeof dados.rodapePDF === 'string') {
           rodapePDF = dados.rodapePDF;
           localStorage.setItem('rodapePDF', rodapePDF);
+        }
+        if (dados && Array.isArray(dados.mercados)) {
+          mercados = dados.mercados.map(m => ({
+            id: Date.now() + Math.floor(Math.random() * 10000),
+            nome: String(m.nome || 'Mercado'),
+            precos: (m.precos && typeof m.precos === 'object') ? { ...m.precos } : {}
+          }));
+          salvarMercados();
         }
 
         const acao = itens.length === 0
@@ -508,6 +551,7 @@
         editandoId = null;
         salvar();
         renderizar();
+        if (abaAtual === 'comparar') renderizarComparacao();
         alert(`✅ ${itensImportados.length} item(ns) importado(s) com sucesso!`);
       } catch (err) {
         alert('❌ Erro ao importar: ' + err.message);
@@ -525,6 +569,7 @@
     editandoId = null;
     salvar();
     renderizar();
+    if (abaAtual === 'comparar') renderizarComparacao();
   }
 
   // ===== PERSISTÊNCIA =====
@@ -534,8 +579,7 @@
       try {
         itens = JSON.parse(salvo);
         itens = itens.map(i => ({
-          id: i.id,
-          nome: i.nome,
+          id: i.id, nome: i.nome,
           quantidade: Number(i.quantidade) > 0 ? Number(i.quantidade) : 1,
           valor: Number(i.valor) || 0,
           comprado: !!i.comprado
@@ -543,10 +587,13 @@
       } catch(e) { itens = []; }
     }
     rodapePDF = localStorage.getItem('rodapePDF') || '';
+    const salvoMerc = localStorage.getItem('mercadosComparacao');
+    if (salvoMerc) { try { mercados = JSON.parse(salvoMerc); } catch(e) { mercados = []; } }
   }
   function salvar() { localStorage.setItem('listaCompras', JSON.stringify(itens)); }
+  function salvarMercados() { localStorage.setItem('mercadosComparacao', JSON.stringify(mercados)); }
 
-  // ===== AÇÕES =====
+  // ===== AÇÕES LISTA =====
   function adicionar() {
     const nome = document.getElementById('produto').value.trim();
     const qtd = parseInt(document.getElementById('quantidade').value, 10);
@@ -561,14 +608,18 @@
     document.getElementById('produto').focus();
     salvar();
     renderizar();
+    if (abaAtual === 'comparar') renderizarComparacao();
   }
 
   function remover(id) {
     if (!confirm('Remover este produto da lista?')) return;
     itens = itens.filter(i => i.id !== id);
     if (editandoId === id) editandoId = null;
+    mercados.forEach(m => { delete m.precos[id]; });
+    salvarMercados();
     salvar();
     renderizar();
+    if (abaAtual === 'comparar') renderizarComparacao();
   }
 
   function toggleComprado(id, checked) {
@@ -599,9 +650,10 @@
     editandoId = null;
     salvar();
     renderizar();
+    if (abaAtual === 'comparar') renderizarComparacao();
   }
 
-  // ===== TABELA =====
+  // ===== TABELA LISTA =====
   function renderizarTabela() {
     const thead = document.getElementById('cabecalho-tabela');
     const tbody = document.getElementById('corpo-tabela');
@@ -695,12 +747,337 @@
     document.getElementById('btn-pdf').disabled = itens.length === 0;
   }
 
+  // ===== COMPARAR PREÇOS =====
+  function adicionarMercado() {
+    const nome = document.getElementById('nome-mercado').value.trim();
+    if (!nome) { alert('Digite o nome do mercado!'); return; }
+    mercados.push({ id: Date.now(), nome, precos: {} });
+    document.getElementById('nome-mercado').value = '';
+    salvarMercados();
+    renderizarComparacao();
+  }
+
+  function removerMercado(id) {
+    if (!confirm('Remover este mercado e todos os preços digitados nele?')) return;
+    mercados = mercados.filter(m => m.id !== id);
+    salvarMercados();
+    renderizarComparacao();
+  }
+
+  function atualizarPreco(mercadoId, itemId, valor) {
+    const m = mercados.find(x => x.id === mercadoId);
+    if (!m) return;
+    const v = parseFloat(valor);
+    if (isNaN(v) || v < 0) delete m.precos[itemId];
+    else m.precos[itemId] = v;
+    salvarMercados();
+    atualizarDestaquesEPrecos();
+  }
+
+  function atualizarDestaquesEPrecos() {
+    let somaMaisBaratos = 0;
+    itens.forEach(item => {
+      const precos = mercados.map(m => m.precos[item.id]).filter(v => typeof v === 'number');
+      if (precos.length === 0) return;
+      const menor = Math.min(...precos);
+      somaMaisBaratos += menor * item.quantidade;
+      mercados.forEach(m => {
+        const input = document.getElementById(`preco-${m.id}-${item.id}`);
+        if (!input) return;
+        if (typeof m.precos[item.id] === 'number' && m.precos[item.id] === menor) {
+          input.classList.add('mais-barato');
+        } else {
+          input.classList.remove('mais-barato');
+        }
+      });
+    });
+
+    mercados.forEach(m => {
+      let totalMerc = 0;
+      itens.forEach(item => {
+        const v = m.precos[item.id];
+        if (typeof v === 'number') totalMerc += v * item.quantidade;
+      });
+      const el = document.getElementById(`total-mercado-${m.id}`);
+      if (el) el.textContent = fmt(totalMerc);
+    });
+
+    const elSoma = document.getElementById('soma-mais-baratos');
+    if (elSoma) elSoma.textContent = fmt(somaMaisBaratos);
+
+    const elQtd = document.getElementById('qtd-itens-comparados');
+    if (elQtd) {
+      const comPreco = itens.filter(i => mercados.some(m => typeof m.precos[i.id] === 'number')).length;
+      elQtd.textContent = `${comPreco} de ${itens.length} item(ns) com preço`;
+    }
+  }
+
+  function renderizarComparacao() {
+    const area = document.getElementById('area-comparacao');
+    const btnPdfComp = document.getElementById('btn-pdf-comparacao');
+
+    if (itens.length === 0) {
+      area.innerHTML = `<div class="msg-sem-mercados">Adicione produtos na aba 🛒 Lista para comparar os preços.</div>`;
+      btnPdfComp.disabled = true;
+      return;
+    }
+    if (mercados.length === 0) {
+      area.innerHTML = `<div class="msg-sem-mercados">Cadastre pelo menos um mercado acima para começar a comparar os preços.</div>`;
+      btnPdfComp.disabled = true;
+      return;
+    }
+
+    // Habilita o botão PDF se pelo menos 1 mercado tem preço em algum item
+    const temPreco = itens.some(item => mercados.some(m => typeof m.precos[item.id] === 'number'));
+    btnPdfComp.disabled = !temPreco;
+
+    let thead = `<tr><th class="col-prod">Produto</th>`;
+    mercados.forEach(m => {
+      thead += `<th>${escapeHTML(m.nome)}
+        <button class="btn-remover-mercado-col" onclick="removerMercado(${m.id})" title="Remover mercado">✕</button>
+      </th>`;
+    });
+    thead += `</tr>`;
+
+    let linhas = '';
+    itens.forEach(item => {
+      let tr = `<tr><td class="prod">${escapeHTML(item.nome)}</td>`;
+      mercados.forEach(m => {
+        const v = m.precos[item.id];
+        const valorStr = (typeof v === 'number') ? v.toFixed(2) : '';
+        tr += `<td class="preco-cell">
+          <input type="number" class="preco-input" id="preco-${m.id}-${item.id}"
+            value="${valorStr}" step="0.01" min="0" placeholder="R$"
+            oninput="atualizarPreco(${m.id}, ${item.id}, this.value)">
+        </td>`;
+      });
+      tr += `</tr>`;
+      linhas += tr;
+    });
+
+    let tfoot = `<tr><td class="prod">Total por mercado</td>`;
+    mercados.forEach(m => {
+      tfoot += `<td class="total-cell" id="total-mercado-${m.id}">R$ 0,00</td>`;
+    });
+    tfoot += `</tr>`;
+
+    const resumoHTML = `
+      <div class="resumo-comparacao">
+        <div class="resumo-card resumo-soma-todos">
+          <div class="titulo">💰 Soma dos preços de cada mercado</div>
+          <div class="valor" style="font-size:0.95rem">Veja acima por mercado</div>
+          <div class="sub" id="qtd-itens-comparados"></div>
+        </div>
+        <div class="resumo-card resumo-mais-barato">
+          <div class="titulo">🏆 Somando só os mais baratos</div>
+          <div class="valor" id="soma-mais-baratos">R$ 0,00</div>
+          <div class="sub">pega o menor preço de cada item</div>
+        </div>
+      </div>
+    `;
+
+    area.innerHTML = `
+      <div class="comparacao-wrap">
+        <table class="tabela-comparacao">
+          <thead>${thead}</thead>
+          <tbody>${linhas}</tbody>
+          <tfoot>${tfoot}</tfoot>
+        </table>
+      </div>
+      ${resumoHTML}
+    `;
+
+    atualizarDestaquesEPrecos();
+  }
+
   // Atalhos Enter
   document.getElementById('valor').addEventListener('keypress', e => { if (e.key === 'Enter') adicionar(); });
   document.getElementById('quantidade').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('valor').focus(); });
   document.getElementById('produto').addEventListener('keypress', e => { if (e.key === 'Enter') document.getElementById('quantidade').focus(); });
+  document.getElementById('nome-mercado').addEventListener('keypress', e => { if (e.key === 'Enter') adicionarMercado(); });
 
-  // ===== PDF =====
+  // ===== GERAR PDF DA COMPARAÇÃO =====
+  async function gerarPDFComparacao() {
+    if (itens.length === 0 || mercados.length === 0) return;
+
+    const dataAtual = new Date().toLocaleDateString('pt-BR', {
+      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+
+    // Calcula totais por mercado e soma dos mais baratos
+    let totaisPorMercado = {};
+    mercados.forEach(m => { totaisPorMercado[m.id] = 0; });
+
+    let somaMaisBaratos = 0;
+    let itensComPreco = 0;
+    const linhasDetalhe = itens.map(item => {
+      const precos = mercados.map(m => m.precos[item.id]).filter(v => typeof v === 'number');
+      const menor = precos.length > 0 ? Math.min(...precos) : null;
+      if (menor !== null) {
+        somaMaisBaratos += menor * item.quantidade;
+        itensComPreco++;
+      }
+      mercados.forEach(m => {
+        const v = m.precos[item.id];
+        if (typeof v === 'number') totaisPorMercado[m.id] += v * item.quantidade;
+      });
+      return { item, menor };
+    });
+
+    // Identifica o mercado mais barato no total geral (quem soma menos)
+    let mercadoMaisBaratoTotalId = null;
+    let menorTotal = Infinity;
+    mercados.forEach(m => {
+      const t = totaisPorMercado[m.id];
+      if (t > 0 && t < menorTotal) { menorTotal = t; mercadoMaisBaratoTotalId = m.id; }
+    });
+
+    const relatorio = document.getElementById('relatorio-pdf-comparacao');
+
+    // Cabeçalho da tabela
+    let th = `<tr>
+      <th style="width:22px">#</th>
+      <th>Produto</th>
+      <th style="text-align:center;width:50px">Qtd</th>
+      <th style="text-align:right;width:90px">Subtotal lista</th>`;
+    mercados.forEach(m => {
+      th += `<th style="text-align:right;background:#16a085">${escapeHTML(m.nome)}</th>`;
+    });
+    th += `<th style="text-align:right;width:110px">Mais barato</th></tr>`;
+
+    // Linhas
+    let linhas = '';
+    linhasDetalhe.forEach(({ item, menor }, i) => {
+      linhas += `<tr>
+        <td>${i + 1}</td>
+        <td>${escapeHTML(item.nome)}</td>
+        <td style="text-align:center">${item.quantidade}</td>
+        <td style="text-align:right">${fmt(subtotal(item))}</td>`;
+      mercados.forEach(m => {
+        const v = m.precos[item.id];
+        if (typeof v !== 'number') {
+          linhas += `<td style="text-align:right;color:#bbb">—</td>`;
+        } else {
+          const ehMenor = menor !== null && v === menor;
+          linhas += `<td class="${ehMenor ? 'mais-barato-pdf' : ''}"
+                        style="text-align:right">${fmt(v * item.quantidade)}${ehMenor ? ' 🏆' : ''}</td>`;
+        }
+      });
+      linhas += `<td style="text-align:right;font-weight:bold;color:#1e8449">${
+        menor !== null ? fmt(menor * item.quantidade) : '—'
+      }</td></tr>`;
+    });
+
+    // Rodapé: total por mercado
+    let tfoot = `<tr style="background:#f7f4fb;font-weight:bold;color:#764ba2">
+      <td colspan="3" style="text-align:right">Total por mercado:</td>
+      <td style="text-align:right">${fmt(itens.reduce((s,i)=>s+subtotal(i),0))}</td>`;
+    mercados.forEach(m => {
+      const t = totaisPorMercado[m.id];
+      const classe = (m.id === mercadoMaisBaratoTotalId) ? 'mais-barato-pdf' : '';
+      tfoot += `<td class="${classe}" style="text-align:right">
+        ${fmt(t)}${m.id === mercadoMaisBaratoTotalId ? ' 🏆' : ''}
+      </td>`;
+    });
+    tfoot += `<td style="text-align:right;color:#1e8449">${fmt(somaMaisBaratos)}</td>
+    </tr>`;
+
+    // Ranking de mercados por total
+    const ranking = mercados.map(m => ({
+      nome: m.nome,
+      total: totaisPorMercado[m.id],
+      id: m.id
+    })).filter(r => r.total > 0).sort((a, b) => a.total - b.total);
+
+    let rankingHTML = '';
+    if (ranking.length > 0) {
+      rankingHTML = `<div style="margin-top:20px;padding:15px;border:2px solid #16a085;border-radius:8px;background:#f4fbf9">
+        <h3 style="color:#117a65;margin-bottom:10px">🏆 Ranking de mercados (menor total)</h3>`;
+      ranking.forEach((r, i) => {
+        const medalha = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}º`;
+        rankingHTML += `<p style="margin:3px 0">
+          ${medalha} <strong>${escapeHTML(r.nome)}</strong> — ${fmt(r.total)}
+          ${i === 0 ? ' <span style="color:#1e8449;font-weight:bold">(mais barato no total)</span>' : ''}
+        </p>`;
+      });
+      rankingHTML += `</div>`;
+    }
+
+    // Bloco de resumo
+    const listaTotal = itens.reduce((s, i) => s + subtotal(i), 0);
+    const resumoHTML = `
+      <div style="margin-top:20px;display:flex;gap:12px">
+        <div style="flex:1;padding:12px;border-radius:8px;background:#eef2ff;color:#4a5bd8;text-align:center">
+          <div style="font-size:0.75rem;text-transform:uppercase">💰 Total da lista (seus valores)</div>
+          <div style="font-size:1.2rem;font-weight:bold">${fmt(listaTotal)}</div>
+          <div style="font-size:0.75rem">${itens.length} item(ns)</div>
+        </div>
+        <div style="flex:1;padding:12px;border-radius:8px;background:#e0ffe6;color:#1e8449;text-align:center">
+          <div style="font-size:0.75rem;text-transform:uppercase">🏆 Somando só os mais baratos</div>
+          <div style="font-size:1.2rem;font-weight:bold">${fmt(somaMaisBaratos)}</div>
+          <div style="font-size:0.75rem">${itensComPreco} de ${itens.length} item(ns) com preço</div>
+        </div>
+      </div>
+    `;
+
+    const rodapeHTML = rodapePDF
+      ? `<p style="text-align:center;color:#888;font-size:0.7rem;margin-top:22px;font-style:italic">
+           ${escapeHTML(rodapePDF)}
+         </p>`
+      : '';
+
+    relatorio.innerHTML = `
+      <h2>💲 Comparação de Preços entre Mercados</h2>
+      <p class="data">Gerado em ${dataAtual}</p>
+      <table>
+        <thead>${th}</thead>
+        <tbody>${linhas}</tbody>
+        <tfoot>${tfoot}</tfoot>
+      </table>
+      ${resumoHTML}
+      ${rankingHTML}
+      ${rodapeHTML}
+      <p style="text-align:center;color:#999;font-size:0.8rem;margin-top:30px">
+        ${itens.length} item(ns) • ${mercados.length} mercado(s)
+      </p>
+    `;
+
+    const canvas = await html2canvas(relatorio, { scale: 2, backgroundColor: '#ffffff' });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const larguraPagina = pdf.internal.pageSize.getWidth();
+    const alturaPagina = pdf.internal.pageSize.getHeight();
+    const imgLargura = larguraPagina - 20;
+    const imgAltura = (canvas.height * imgLargura) / canvas.width;
+    const imgData = canvas.toDataURL('image/png');
+
+    let alturaRestante = imgAltura;
+    if (imgAltura <= alturaPagina - 20) {
+      pdf.addImage(imgData, 'PNG', 10, 10, imgLargura, imgAltura);
+    } else {
+      let posicaoYCanva = 0;
+      const alturaPorPagina = alturaPagina - 20;
+      while (alturaRestante > 0) {
+        const alturaAtual = Math.min(alturaPorPagina, alturaRestante);
+        const canvasTemp = document.createElement('canvas');
+        const proporcao = canvas.width / imgLargura;
+        canvasTemp.width = canvas.width;
+        canvasTemp.height = alturaAtual * proporcao;
+        const ctx = canvasTemp.getContext('2d');
+        ctx.drawImage(canvas, 0, posicaoYCanva * proporcao,
+          canvas.width, canvasTemp.height, 0, 0,
+          canvasTemp.width, canvasTemp.height);
+        pdf.addImage(canvasTemp.toDataURL('image/png'), 'PNG',
+          10, 10, imgLargura, alturaAtual);
+        alturaRestante -= alturaAtual;
+        posicaoYCanva += alturaAtual;
+        if (alturaRestante > 0) pdf.addPage();
+      }
+    }
+    pdf.save(`comparacao-precos-${new Date().toISOString().slice(0,10)}.pdf`);
+  }
+
+  // ===== PDF DA LISTA (mantido) =====
   async function gerarPDF() {
     if (itens.length === 0) return;
     const total = itens.reduce((s, i) => s + subtotal(i), 0);
@@ -809,6 +1186,7 @@
 
   carregar();
   renderizar();
+  if (abaAtual === 'comparar') renderizarComparacao();
 </script>
 </body>
 </html>
